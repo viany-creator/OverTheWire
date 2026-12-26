@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Panduan Vortex OverTheWire (Level 0–26)</title>
+<style>
+  :root {
+    --bg: #0f1117;
+    --panel: #171a23;
+    --border: #2a2f3a;
+    --text: #e6e8ee;
+    --muted: #9aa3b2;
+    --accent: #4ade80;
+    --accent2: #38bdf8;
+    --warn: #fbbf24;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+  }
+  header {
+    padding: 2rem 1.25rem;
+    border-bottom: 1px solid var(--border);
+    background: linear-gradient(180deg, #141824, #0f1117);
+  }
+  header h1 { margin: 0 0 .5rem; font-size: 1.6rem; }
+  header p { margin: 0; color: var(--muted); }
+  main { max-width: 900px; margin: 0 auto; padding: 1.25rem; }
+  .controls { display: flex; gap: .5rem; margin-bottom: 1rem; flex-wrap: wrap; }
+  .controls button {
+    background: var(--panel);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: .5rem .9rem;
+    font-size: .9rem;
+    cursor: pointer;
+    transition: background .15s, border-color .15s;
+  }
+  .controls button:hover {
+    background: #1e222e;
+    border-color: var(--accent2);
+    color: var(--accent2);
+  }
+  nav.toc {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1rem 1.25rem;
+    margin-bottom: 2rem;
+  }
+  nav.toc h2 { font-size: 1rem; margin: 0 0 .5rem; color: var(--accent2); }
+  nav.toc ol { margin: 0; padding-left: 1.25rem; columns: 2; column-gap: 1.5rem; }
+  nav.toc a { color: var(--text); text-decoration: none; }
+  nav.toc a:hover { color: var(--accent); text-decoration: underline; }
+  details {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    margin-bottom: 1rem;
+    overflow: hidden;
+    transition: border-color .15s;
+  }
+  details[open] { border-color: #2f3a4a; }
+  details summary {
+    cursor: pointer;
+    padding: .9rem 1.25rem;
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: var(--accent);
+    list-style: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    user-select: none;
+    transition: background .15s;
+  }
+  details summary::-webkit-details-marker { display: none; }
+  details summary::after {
+    content: "▸";
+    font-size: 1.1rem;
+    color: var(--muted);
+    transition: transform .2s ease, color .15s;
+    margin-left: 1rem;
+  }
+  details[open] summary::after { transform: rotate(90deg); color: var(--accent); }
+  details summary:hover { background: rgba(74, 222, 128, .07); }
+  details .content {
+    padding: 0 1.25rem 1.25rem;
+    border-top: 1px solid var(--border);
+  }
+  details .content > :first-child { margin-top: 1rem; }
+  h3 { font-size: 1rem; color: var(--accent2); margin: 1rem 0 .35rem; }
+  pre {
+    background: #0b0e14;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: .75rem 1rem;
+    overflow-x: auto;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: .9rem;
+    color: #c9d1d9;
+  }
+  code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    background: #0b0e14;
+    padding: .1rem .35rem;
+    border-radius: 4px;
+    font-size: .88em;
+  }
+  pre code { background: none; padding: 0; }
+  .note {
+    border-left: 4px solid var(--warn);
+    background: rgba(251, 191, 36, .08);
+    padding: .6rem .9rem;
+    border-radius: 6px;
+    margin: .75rem 0;
+    font-size: .93rem;
+  }
+  .note strong { color: var(--warn); }
+  .tip {
+    border-left: 4px solid var(--accent2);
+    background: rgba(56, 189, 248, .08);
+    padding: .6rem .9rem;
+    border-radius: 6px;
+    margin: .75rem 0;
+    font-size: .93rem;
+  }
+  ul { margin: .4rem 0 .8rem; padding-left: 1.25rem; }
+  footer {
+    text-align: center;
+    color: var(--muted);
+    font-size: .85rem;
+    padding: 2rem 1rem;
+    border-top: 1px solid var(--border);
+  }
+  @media (max-width: 600px) { nav.toc ol { columns: 1; } }
+</style>
+
+<style id="hub-back-style">
+  .hub-back {
+    position: fixed; top: 14px; left: 14px; z-index: 999;
+    background: #171a23; color: #38bdf8;
+    border: 1px solid #2a2f3a; border-radius: 8px;
+    padding: 6px 12px; font-size: .85rem; font-weight: 600;
+    text-decoration: none; font-family: system-ui, sans-serif;
+    box-shadow: 0 2px 8px rgba(0,0,0,.35);
+  }
+  .hub-back:hover { border-color: #4ade80; color: #4ade80; }
+</style>
+
+</head>
+<body>
+<a class="hub-back" href="../">← Semua Wargame</a>
+
+<header>
+  <h1>🌀 Panduan Vortex OverTheWire (Level 0–26)</h1>
+  <p>Klik level untuk membuka/menutup. Password tidak ditulis — temukan sendiri di server. Fokus: pemrograman jaringan, eksploitasi biner, kriptografi lemah, dan keygen.</p>
+</header>
+
+<main>
+
+<div class="note">
+  <strong>Penting sebelum mulai:</strong>
+  <ul>
+    <li>Port SSH Vortex adalah <code>2228</code>, bukan 22.</li>
+    <li>Login pertama: <code>ssh vortex0@vortex.labs.overthewire.org -p 2228</code>, password <code>vortex0</code>.</li>
+    <li>Password level berikutnya ada di <code>/etc/vortex_pass/vortexX</code>.</li>
+    <li>Hampir semua berkas yang dibutuhkan ada di <code>/vortex/</code>.</li>
+    <li>Vortex memiliki <strong>27 level (0–26)</strong>. Level awal fokus pada pemrograman jaringan, lalu berangsur ke eksploitasi biner, kriptografi, dan keygen.</li>
+    <li>Beberapa level memiliki berkas sumber (<code>.c</code>) yang bisa dibaca. Manfaatkan itu — tetapi jangan berharap semua level memberi sumber.</li>
+    <li>Alat yang sering dipakai: <code>gdb</code>, <code>objdump</code>, <code>pwntools</code>, <code>python3</code>, <code>netcat</code>, <code>openssl</code>, dan <code>hashcat</code> / <code>john</code>.</li>
+    <li>Password referensi dari writeup publik bisa berbeda; pakai yang benar-benar kamu dapatkan dari server.</li>
+  </ul>
+</div>
+
+<div class="controls">
+  <button type="button" id="btnOpenAll">📂 Buka Semua</button>
+  <button type="button" id="btnCloseAll">📁 Tutup Semua</button>
+</div>
+
+<nav class="toc">
+  <h2>Daftar Isi</h2>
+  <ol>
+    <li><a href="#lv0">Level 0 → 1 (jumlah empat bilangan)</a></li>
+    <li><a href="#lv1">Level 1 → 2 (enkripsi sederhana)</a></li>
+    <li><a href="#lv2">Level 2 → 3 (socket + aritmetika)</a></li>
+    <li><a href="#lv3">Level 3 → 4 (format string)</a></li>
+    <li><a href="#lv4">Level 4 → 5 (format string lanjutan)</a></li>
+    <li><a href="#lv5">Level 5 → 6 (MD5 preimage)</a></li>
+    <li><a href="#lv6">Level 6 → 7 (reverse engineering)</a></li>
+    <li><a href="#lv7">Level 7 → 8 (CRC32 + buffer overflow)</a></li>
+    <li><a href="#lv8">Level 8 → 9 (overflow di thread)</a></li>
+    <li><a href="#lv9">Level 9 → 10 (format string / pointer)</a></li>
+    <li><a href="#lv10">Level 10 → 11 (eksploitasi stack)</a></li>
+    <li><a href="#lv11">Level 11 → 12 (kriptografi lemah)</a></li>
+    <li><a href="#lv12">Level 12 → 13 (analisis jaringan)</a></li>
+    <li><a href="#lv13">Level 13 → 14 (dekripsi / reversing)</a></li>
+    <li><a href="#lv14">Level 14 → 15 (RC4 / enkripsi lemah)</a></li>
+    <li><a href="#lv15">Level 15 → 16 (protokol jaringan)</a></li>
+    <li><a href="#lv16">Level 16 → 17 (BOFH — 100 bit kunci)</a></li>
+    <li><a href="#lv17">Level 17 → 18 (eksploitasi lanjutan)</a></li>
+    <li><a href="#lv18">Level 18 → 19 (keygen / reversing)</a></li>
+    <li><a href="#lv19">Level 19 → 20 (keygen dengan enkripsi biner)</a></li>
+    <li><a href="#lv20">Level 20 → 21 (remote integer fun)</a></li>
+    <li><a href="#lv21">Level 21 → 22 (eksploitasi memori)</a></li>
+    <li><a href="#lv22">Level 22 → 23 (teknik lanjutan)</a></li>
+    <li><a href="#lv23">Level 23 → 24 (eksploitasi akhir)</a></li>
+    <li><a href="#lv24">Level 24 → 25 (tantangan terakhir sebelum hilang)</a></li>
+    <li><a href="#lv25">Level 25 → 26 (Crackploit — hilang)</a></li>
+    <li><a href="#lv26">Level 26 (Terakhir)</a></li>
+  </ol>
+</nav>
+
+<!-- ================= LEVEL 0 ================= -->
+<details id="lv0">
+  <summary>Level 0 → 1 (jumlah empat bilangan)</summary>
+  <div class="content">
+    <h3>Login</h3>
+    <pre><code>ssh vortex0@vortex.labs.overthewire.org -p 2228</code></pre>
+    <p>Password: <code>vortex0</code></p>
+    <h3>Kondisi awal</h3>
+    <p>Level pembuka Vortex adalah <strong>pemrograman jaringan</strong>. Kamu harus terhubung ke sebuah port di <code>localhost</code>, membaca empat bilangan bulat (integer) yang dikirim server, menjumlahkannya, lalu mengirimkan hasilnya kembali.</p>
+    <h3>Solusi</h3>
+    <p>Gunakan <code>netcat</code> atau skrip Python. Karena data yang dikirim bersifat biner (bukan teks), kamu perlu membaca dalam format <em>little-endian</em> 32-bit. Contoh pendekatan dengan Python:</p>
+    <pre><code>import socket, struct
+
+s = socket.socket()
+s.connect(("localhost", PORT))
+data = s.recv(16)
+nums = struct.unpack("&lt;IIII", data)
+total = sum(nums)
+s.send(struct.pack("&lt;I", total))
+print(s.recv(1024))</code></pre>
+    <p>Setelah mengirim jumlah yang benar, server akan memberikan password untuk <code>vortex1</code>.</p>
+    <div class="tip"><strong>Pelajaran:</strong> Vortex dimulai dengan cara yang tidak biasa: bukan eksploitasi memori, melainkan <em>socket programming</em>. Ini mengingatkan bahwa “eksploitasi” tidak selalu berarti buffer overflow; berinteraksi dengan protokol jaringan juga bagian dari keamanan.</div>
+  </div>
+</details>
+
+<!-- ================= LEVEL 1 ================= -->
+<details id="lv1">
+  <summary>Level 1 → 2 (enkripsi sederhana)</summary>
+  <div class="content">
+    <pre><code>ssh vortex1@vortex.labs.overthewire.org -p 2228</code></pre>
+    <h3>Kondisi awal</h3>
+    <p>Kamu diberikan sebuah berkas atau program yang melakukan enkripsi sederhana. Tugasnya adalah membalik proses tersebut untuk mendapatkan password <code>vortex2</code>.</p>
+    <h3>Solusi</h3>
+    <p>Periksa berkas di <code>/vortex/</code>. Jika ada kode sumber, baca logikanya. Jika hanya biner, gunakan <code>objdump</code> atau <code>gdb</code> untuk memahami operasi yang dilakukan. Enkripsi di level ini biasanya berupa operasi XOR, pergeseran bit, atau substitusi karakter yang bisa dibalik dengan mudah.</p>
+    <div class="tip"><strong>Pelajaran:</strong> Enkripsi sederhana yang dapat dibalik tanpa kunci rahasia bukanlah enkripsi yang aman. Ini adalah pengantar untuk berpikir “bagaimana cara membalik transformasi ini?”.</div>
+  </div>
+</details>
+
+<!-- ================= LEVEL 2 ================= -->
+<details id="lv2">
+  <summary>Level 2 → 3 (socket + aritmetika)</summary>
+  <div class="content">
+    <pre><code>ssh vortex2@vortex.labs.overthewire.org -p 2228</code></pre>
+    <h3>Kondisi awal</h3>
+    <p>Kembali ke interaksi jaringan, tetapi kali ini ada operasi aritmetika yang lebih kompleks. Server mungkin mengirimkan data, meminta hasil perhitungan tertentu, dan memeriksa jawabanmu.</p>
+    <h3>Solusi</h3>
+    <p>Baca kode sumber jika tersedia di <code>/vortex/</code>. Jika tidak, gunakan <code>netcat</code> untuk melihat format data yang dikirim, lalu tulis skrip Python yang membaca, menghitung, dan mengirim jawaban dengan format yang benar (perhatikan <em>endianness</em> dan tipe data).</p>
+    <div class="tip"><strong>Pelajaran:</strong> Level 0–2 adalah pemanasan “network programming”. Kuasai <code>struct.pack</code> / <code>struct.unpack</code> di Python; alat ini akan berguna di level-level berikutnya.</div>
+  </div>
+</details>
+
+<!-- ================= LEVEL 3 ================= -->
+<details id="lv3">
+  <summary>Level 3 → 4 (format string)</summary>
+  <div class="content">
+    <pre><code>ssh vortex3@vortex.labs.overthewire.org -p 2228</code></pre>
+    <h3>Kondisi awal</h3>
+    <p>Level ini memperkenalkan celah <strong>format string</strong>. Program mencetak input pengguna dengan <code>printf</code> tanpa format yang aman, sehingga <code>%x</code> bisa membocorkan isi stack dan <code>%n</code> bisa menulis memori.</p>
+    <h3>Solusi</h3>
+    <p>Gunakan <code>%x</code> berulang untuk memetakan stack dan menemukan posisi argumen yang bisa dikendalikan. Setelah itu, manfaatkan <code>%n</code> untuk mengubah variabel target (misalnya variabel pembanding atau pointer) agar program masuk ke cabang yang memberikan password.</p>
+    <div class="tip"><strong>Pelajaran:</strong> Format string adalah salah satu celah paling “elegan” karena tidak membutuhkan buffer overflow; cukup kendalikan format string, dan kamu sudah bisa membaca serta menulis memori.</div>
+  </div>
+</details>
+
+<!-- ================= LEVEL 4 ================= -->
+<details id="lv4">
+  <summary>Level 4 → 5 (format string lanjutan)</summary>
+  <div class="content">
+    <pre><code>ssh vortex4@vortex.labs.overthewire.org -p 2228</code></pre>
+    <h3>Kondisi awal</h3>
+    <p>Level ini adalah kelanjutan format string dari Level 3, tetapi dengan target yang lebih spesifik. Beberapa writeup menyebut ini sebagai eksploitasi format string yang “sebenarnya”, di mana kamu harus menulis nilai tertentu ke alamat tertentu.</p>
+    <h3>Solusi</h3>
+    <p>Langkahnya mirip Level 3: bocorkan stack dengan <code>%x</code>, tentukan posisi alamat target, lalu gunakan <code>%n</code> (atau <code>%hn</code>) untuk menulis nilai. Karena nilai yang diinginkan mungkin besar, kamu perlu mengatur lebar output dengan <code>%u</code> atau <code>%c</code> agar jumlah karakter yang dicetak tepat sama dengan nilai target.</p>
+    <div class="tip"><strong>Pelajaran:</strong> Format string dengan <code>%n</code> memungkinkan penulisan ke alamat sembarang. Ini adalah langkah dari “membaca memori” menuju “mengubah memori”.</div>
+  </div>
+</details>
+
+<!-- ================= LEVEL 5 ================= -->
+<details id="lv5">
+  <summary>Level 5 → 6 (MD5 preimage)</summary>
+  <div class="content">
+    <pre><code>ssh vortex5@vortex.labs.overthewire.org -p 2228</code></pre>
+    <h3>Kondisi awal</h3>
+    <p>Level ini melibatkan <strong>hash MD5</strong>. Kamu diberikan sebuah hash dan harus menemukan string asli (preimage) yang menghasilkan hash tersebut. Tidak ada salt yang digunakan, sehingga pencarian dapat dilakukan secara offline.</p>
+    <h3>Solusi</h3>
+    <p>Gunakan alat seperti <code>hashcat</code> atau <code>john the ripper</code> dengan mode MD5, atau gunakan kamus kata (wordlist) seperti <code>rockyou.txt</code>. Jika hash-nya umum, pencarian akan cepat berhasil.</p>
+    <div class="tip"><strong>Pelajaran:</strong> MD5 tanpa salt rentan terhadap <em>preimage attack</em> berbasis kamus. Ini menunjukkan bahwa hash cepat dan tanpa salt bukanlah cara aman untuk menyimpan kata sandi.</div>
+  </div>
+</details>
+
+<!-- ================= LEVEL 6 ================= -->
+<details id="lv6">
+  <summary>Level 6 → 7 (reverse engineering)</summary>
+  <div class="content">
+    <pre><code>ssh vortex6@vortex.labs.overthewire.org -p 2228</code></pre>
+    <h3>Kondisi awal</h3>
+    <p>Tujuan level ini adalah <strong>reverse engineering</strong> sebuah biner untuk menemukan celah yang bisa dieksploitasi. Tidak ada kode sumber yang diberikan, jadi kamu harus membongkar biner dengan <code>objdump</code> atau <code>gdb</code>.</p>
+    <h3>Solusi</h3>
+    <p>Disassembly akan menunjukkan fungsi-fungsi yang ada, termasuk fungsi “rahasia” atau perbandingan yang bisa dimanipulasi. Cari fungsi yang tidak dipanggil, atau perhatikan bagaimana input diproses. Setelah memahami logikanya, susun input yang memanfaatkan celah tersebut.</p>
+    <div class="tip"><strong>Pelajaran:</strong> Reverse engineering adalah keterampilan inti dalam eksploitasi biner. Tanpa kode sumber, kamu harus membaca assembly untuk memahami apa yang sebenarnya dilakukan program.</div>
+  </div>
+</details>
+
+<!-- ================= LEVEL 7 ================= -->
+<details id="lv7">
+  <summary>Level 7 → 8 (CRC32 + buffer overflow)</summary>
+  <div class="content">
+    <pre><code>ssh vortex7@vortex.labs.overthewire.org -p 2228</code></pre>
+    <h3>Kondisi awal</h3>
+    <p>Ini adalah <strong>buffer overflow</strong> klasik, tetapi dengan satu rintangan: <em>checksum</em> CRC32 dari input harus bernilai <code>0xe1ca95ee</code>. Jadi kamu harus menyusun payload overflow yang sekaligus memiliki CRC32 yang diminta.</p>
+    <h3>Solusi</h3>
+    <p>Dua langkah utama:</p>
+    <ol>
+      <li>Susun payload overflow seperti biasa: padding + alamat kembali + shellcode.</li>
+      <li>Sesuaikan padding (atau tambahkan beberapa byte di akhir) sehingga CRC32 dari seluruh input cocok dengan <code>0xe1ca95ee</code>.</li>
+    </ol>
+    <p>Karena CRC32 bersifat linear, kamu bisa menghitung penyesuaian yang diperlukan dengan skrip Python atau alat bantu. Beberapa writeup menunjukkan bahwa setelah overflow berhasil dan CRC cocok, shell akan terbuka.</p>
+    <div class="tip"><strong>Pelajaran:</strong> Checksum bukanlah pertahanan yang kuat. Penyerang bisa menyesuaikan payload mereka agar checksum tetap cocok, selama fungsi checksum-nya diketahui.</div>
+  </div>
+</details>
+
+<!-- ================= LEVEL 8 ================= -->
+<details id="lv8">
+  <summary>Level 8 → 9 (overflow di thread)</summary>
+  <div class="content">
+    <pre><code>ssh vortex8@vortex.labs.overthewire.org -p 2228</code></pre>
+    <h3>Kondisi awal</h3>
+    <p>Level ini melibatkan <strong>thread</strong>. Sebuah fungsi <code>unsafecode</code> menyalin argumen ke buffer 1024 byte dengan <code>strcpy</code>, tanpa pemeriksaan panjang. Karena berjalan di thread, tata letak stack-nya berbeda dari proses utama.</p>
+    <h3>Solusi</h3>
+    <p>Karena thread memiliki stack sendiri, offset untuk menimpa alamat kembali juga berbeda. Kamu perlu menentukan offset yang tepat untuk thread tersebut, lalu menyusun payload yang menimpa alamat kembali di stack thread. Beberapa writeup menyebut bahwa pendekatan ini berhasil untuk mendapatkan shell.</p>
+    <div class="tip"><strong>Pelajaran:</strong> Eksploitasi pada thread memerlukan pemahaman tentang bagaimana thread memiliki stack terpisah. Offset yang biasa dipakai di proses utama tidak selalu berlaku.</div>
+  </div>
+</details>
+
+<!-- ================= LEVEL 9 ================= -->
+<details id="lv9">
+  <summary>Level 9 → 10 (format string / pointer)</summary>
+  <div class="content">
+    <pre><code>ssh vortex9@vortex.labs.overthewire.org -p 2228</code></pre>
+    <h3>Kondisi awal</h3>
+    <p>Level ini kembali ke <strong>format string</strong>, tetapi dengan target yang lebih menantang: mungkin pointer fungsi, atau variabel yang letaknya lebih sulit dijangkau. Beberapa writeup menggabungkannya dengan teknik <em>GOT overwrite</em>.</p>
+    <h3>Solusi</h3>
+    <p>Gunakan <code>%x</code> untuk memetakan stack, temukan posisi alamat target (misalnya entri GOT dari sebuah fungsi), lalu tulis alamat fungsi lain (seperti <code>system</code>) ke sana dengan <code>%n</code>. Setelah fungsi tersebut dipanggil, eksekusi akan dialihkan.</p>
+    <div class="tip"><strong>Pelajaran:</strong> Format string + GOT overwrite adalah kombinasi klasik: alih-alih menimpa alamat kembali, kamu menimpa entri GOT sehingga pemanggilan fungsi berikutnya mengarah ke fungsi yang kamu inginkan.</div>
+  </div>
+</details>
+
+<!-- ================= LEVEL 10 ================= -->
+<details id="lv10">
+  <summary>Level 10 → 11 (eksploitasi stack)</summary>
+  <div class="content">
+    <pre><code>ssh vortex10@vortex.labs.overthewire.org -p 2228</code></pre>
+    <h3>Kondisi awal</h3>
+    <p>Level ini adalah <strong>eksploitasi stack</strong> lanjutan. Mungkin ada pembatasan karakter, atau stack tidak dapat dieksekusi sehingga kamu perlu menggunakan <em>return-to-libc</em> atau ROP sederhana.</p>
+    <h3>Solusi</h3>
+    <p>Periksa apakah NX aktif. Jika ya, cari alamat <code>system</code> dan string <code>/bin/sh</code> di libc, lalu susun payload <code>padding + alamat_system + alamat_kembali_dummy + alamat_/bin/sh</code>. Jika NX tidak aktif, kamu bisa menaruh shellcode di stack dan melompat ke sana.</p>
+    <div class="tip"><strong>Pelajaran:</strong> Memeriksa proteksi (NX, ASLR, stack canary) adalah langkah pertama sebelum menyusun eksploit. Jangan berasumsi stack selalu dapat dieksekusi.</div>
+  </div>
+</details>
+
+<!-- ================= LEVEL 11 ================= -->
+<details id="lv11">
+  <summary>Level 11 → 12 (kriptografi lemah)</summary>
+  <div class="content">
+    <pre><code>ssh vortex11@vortex.labs.overthewire.org -p 2228</code></pre>
+    <h3>Kondisi awal</h3>
+    <p>Level ini melibatkan <strong>kriptografi lemah</strong>. Kamu mungkin diberikan ciphertext dan diminta mendekripsinya tanpa kunci yang diberikan secara langsung, atau ada kelemahan pada cara kunci dihasilkan.</p>
+    <h3>Solusi</h3>
+    <p>Identifikasi algoritma yang digunakan. Jika itu cipher klasik atau enkripsi dengan kunci lemah, gunakan analisis frekuensi atau alat seperti <code>openssl</code> untuk mendekripsi. Jika kunci diturunkan dari password yang lemah, coba kamus atau brute-force terbatas.</p>
+    <div class="tip"><strong>Pelajaran:</strong> Kriptografi hanya sekuat kuncinya. Jika kunci lemah atau algoritmanya dapat dibalik tanpa rahasia, enkripsi tidak memberikan perlindungan yang berarti.</div>
+  </div>
+</details>
+
+<!-- ================= LEVEL 12 ================= -->
+<details id="lv12">
+  <summary>Level 12 → 13 (analisis jaringan)</summary>
+  <div class="content">
+    <pre><code>ssh vortex12@vortex.labs.overthewire.org -p 2228</code></pre>
+    <h3>Kondisi awal</h3>
+    <p>Level ini mungkin melibatkan <strong>analisis lalu lintas jaringan</strong>. Kamu diberi tangkapan paket (pcap) atau harus berinteraksi dengan protokol yang tidak biasa.</p>
+    <h3>Solusi</h3>
+    <p>Jika ada berkas pcap, gunakan <code>wireshark</code> atau <code>tcpdump</code> untuk memeriksa isinya. Cari data yang dikirim dalam bentuk teks atau terenkripsi lemah. Jika harus berinteraksi langsung, gunakan <code>netcat</code> dan perhatikan format protokolnya.</p>
+    <div class="tip"><strong>Pelajaran:</strong> Analisis jaringan adalah keterampilan yang sangat berguna; banyak sistem nyata menggunakan protokol yang tidak terenkripsi atau terenkripsi dengan buruk.</div>
+  </div>
+</details>
+
+<!-- ================= LEVEL 13 ================= -->
+<details id="lv13">
+  <summary>Level 13 → 14 (dekripsi / reversing)</summary>
+  <div class="content">
+    <pre><code>ssh vortex13@vortex.labs.overthewire.org -p 2228</code></pre>
+    <h3>Kondisi awal</h3>
+    <p>Level ini menggabungkan <strong>reversing</strong> dan <strong>dekripsi</strong>. Kamu harus membongkar biner untuk memahami algoritma enkripsi yang dipakai, lalu membaliknya.</p>
+    <h3>Solusi</h3>
+    <p>Gunakan <code>objdump</code> atau <code>gdb</code> untuk memahami alur program. Cari fungsi yang melakukan transformasi data (XOR, rotasi, substitusi). Setelah memahami logikanya, tulis skrip Python untuk membalik transformasi tersebut dan mendapatkan password.</p>
+    <div class="tip"><strong>Pelajaran:</strong> Reversing dan kriptografi sering berjalan beriringan: kamu membongkar biner untuk menemukan algoritmanya, lalu membalik algoritma itu untuk mendekripsi data.</div>
+  </div>
+</details>
+
+<!-- ================= LEVEL 14 ================= -->
+<details id="lv14">
+  <summary>Level 14 → 15 (RC4 / enkripsi lemah)</summary>
+  <div class="content">
+    <pre><code>ssh vortex14@vortex.labs.overthewire.org -p 2228</code></pre>
+    <h3>Kondisi awal</h3>
+    <p>Level ini menggunakan <strong>enkripsi lemah</strong> di atas koneksi TCP/IP. Beberapa writeup mengidentifikasinya sebagai <strong>RC4</strong> dengan kelemahan pada cara kunci digunakan atau diulang.</p>
+    <h3>Solusi</h3>
+    <p>Analisis lalu lintas yang diberikan. Jika itu RC4, perhatikan apakah kunci yang sama digunakan berulang kali. Dengan dua ciphertext yang dienkripsi dengan keystream yang sama, kamu bisa melakukan <em>XOR</em> untuk mendapatkan informasi tentang plaintext. Gunakan skrip Python untuk mengeksploitasi kelemahan ini.</p>
+    <div class="tip"><strong>Pelajaran:</strong> Menggunakan ulang keystream (atau kunci) dalam stream cipher adalah kesalahan fatal. Ini memungkinkan penyerang memulihkan plaintext tanpa mengetahui kunci.</div>
+  </div>
+</details>
+
+<!-- ================= LEVEL 15 ================= -->
+<details id="lv15">
+  <summary>Level 15 → 16 (protokol jaringan)</summary>
+  <div class="content">
+    <pre><code>ssh vortex15@vortex.labs.overthewire.org -p 2228</code></pre>
+    <h3>Kondisi awal</h3>
+    <p>Level ini melibatkan <strong>protokol jaringan</strong> yang harus kamu pahami dan manipulasi. Mungkin ada server yang mengharapkan urutan pesan tertentu, atau ada kelemahan pada cara autentikasi dilakukan.</p>
+    <h3>Solusi</h3>
+    <p>Gunakan <code>netcat</code> atau skrip Python untuk berinteraksi dengan server. Amati responsnya, cari pola, dan coba manipulasi input (misalnya mengirim data di luar urutan yang diharapkan, atau memanfaatkan kelemahan validasi).</p>
+    <div class="tip"><strong>Pelajaran:</strong> Protokol jaringan sering kali mengandalkan urutan dan format yang ketat. Jika validasinya lemah, penyerang bisa mengirim data yang tidak semestinya untuk mengubah perilaku server.</div>
+  </div>
+</details>
+
+<!-- ================= LEVEL 16 ================= -->
+<details id="lv16">
+  <summary>Level 16 → 17 (BOFH — 100 bit kunci)</summary>
+  <div class="content">
+    <pre><code>ssh vortex16@vortex.labs.overthewire.org -p 2228</code></pre>
+    <h3>Kondisi awal</h3>
+    <p>Level ini diberi nama “<strong>The BOFH</strong>”. Kamu harus menemukan <strong>100 bit</strong> dari kunci 128-bit yang di-hash secara acak. Ini adalah tantangan <em>brute-force</em> atau <em>partial key recovery</em>.</p>
+    <h3>Solusi</h3>
+    <p>Karena hanya 100 bit yang hilang, dan 28 bit sisanya diketahui (atau dapat ditebak), ruang pencariannya adalah \(2^{100}\), yang terlalu besar untuk brute-force langsung. Namun, mungkin ada kelemahan pada cara hash dihitung atau ada informasi bocor yang mengurangi ruang pencarian. Beberapa writeup menunjukkan bahwa dengan memanfaatkan struktur hash atau <em>side channel</em>, pencarian dapat dipersempit secara signifikan.</p>
+    <div class="tip"><strong>Pelajaran:</strong> “100 bit hilang” terdengar mustahil, tetapi kelemahan implementasi atau kebocoran informasi dapat membuatnya jauh lebih mudah. Selalu periksa apakah ada cara untuk mengurangi ruang pencarian.</div>
+  </div>
+</details>
+
+<!-- ================= LEVEL 17 ================= -->
+<details id="lv17">
+  <summary>Level 17 → 18 (eksploitasi lanjutan)</summary>
+  <div class="content">
+    <pre><code>ssh vortex17@vortex.labs.overthewire.org -p 2228</code></pre>
+    <h3>Kondisi awal</h3>
+    <p>Level ini adalah eksploitasi biner lanjutan. Mungkin melibatkan <strong>heap overflow</strong>, atau kombinasi beberapa teknik yang sudah dipelajari sebelumnya.</p>
+    <h3>Solusi</h3>
+    <p>Bongkar biner dengan <code>gdb</code>, identifikasi celahnya. Jika itu heap overflow, pahami struktur alokasi memori dan bagaimana data ditimpa. Susun payload yang tepat, dan jika perlu, gunakan <code>pwntools</code> untuk mengotomatisasi interaksi.</p>
+    <div class="tip"><strong>Pelajaran:</strong> Heap overflow sedikit lebih rumit daripada stack overflow karena tata letak memori dinamis. Namun, prinsipnya sama: menemukan apa yang bisa ditimpa dan bagaimana mengendalikannya.</div>
+  </div>
+</details>
+
+<!-- ================= LEVEL 18 ================= -->
+<details id="lv18">
+  <summary>Level 18 → 19 (keygen / reversing)</summary>
+  <div class="content">
+    <pre><code>ssh vortex18@vortex.labs.overthewire.org -p 2228</code></pre>
+    <h3>Kondisi awal</h3>
+    <p>Level ini melibatkan <strong>keygen</strong>: kamu harus membuat program atau skrip yang menghasilkan kunci yang valid untuk sebuah biner. Ini adalah tantangan reversing murni.</p>
+    <h3>Solusi</h3>
+    <p>Bongkar biner untuk memahami algoritma validasi kunci. Biasanya ada fungsi yang memeriksa apakah kunci memenuhi kondisi tertentu (misalnya checksum, panjang, atau pola tertentu). Tulis skrip Python yang menghasilkan kunci yang lolos validasi, lalu gunakan kunci itu untuk mendapatkan akses.</p>
+    <div class="tip"><strong>Pelajaran:</strong> Keygen adalah cara klasik untuk melewati pemeriksaan lisensi atau autentikasi. Jika algoritma validasi dapat direverse, kunci valid dapat dihasilkan tanpa mengetahui kunci asli.</div>
+  </div>
+</details>
+
+<!-- ================= LEVEL 19 ================= -->
+<details id="lv19">
+  <summary>Level 19 → 20 (keygen dengan enkripsi biner)</summary>
+  <div class="content">
+    <pre><code>ssh vortex19@vortex.labs.overthewire.org -p 2228</code></pre>
+    <h3>Kondisi awal</h3>
+    <p>Deskripsi resmi: “<em>Key Generation: This level requires you to “keygen” the level, with a minor obstacle of a weak form of binary encryption in place.</em>” Jadi, ini adalah keygen dengan tambahan <strong>enkripsi biner lemah</strong> yang harus dilewati.</p>
+    <h3>Solusi</h3>
+    <p>Reverse biner untuk memahami algoritma validasi kunci dan enkripsi yang digunakan. Karena enkripsinya lemah, kamu bisa membaliknya atau meniru prosesnya dalam skrip Python untuk menghasilkan kunci yang valid.</p>
+    <div class="tip"><strong>Pelajaran:</strong> Enkripsi yang lemah tidak menghentikan keygen; penyerang cukup memahami dan meniru algoritmanya. Ini menegaskan bahwa keamanan tidak boleh bergantung pada kerahasiaan algoritma.</div>
+  </div>
+</details>
+
+<!-- ================= LEVEL 20 ================= -->
+<details id="lv20">
+  <summary>Level 20 → 21 (remote integer fun)</summary>
+  <div class="content">
+    <pre><code>ssh vortex20@vortex.labs.overthewire.org -p 2228</code></pre>
+    <h3>Kondisi awal</h3>
+    <p>Deskripsi resmi: “<em>Remote Integer Fun: The source code for the exploitable application can be found in “/home/vortex20”.</em>” Ini adalah tantangan yang melibatkan <strong>integer overflow</strong> atau manipulasi bilangan bulat dalam konteks remote.</p>
+    <h3>Solusi</h3>
+    <p>Baca kode sumber di <code>/home/vortex20</code>. Cari operasi aritmetika yang bisa meluap (overflow) atau menghasilkan nilai yang tidak diharapkan. Susun input yang memanfaatkan overflow tersebut untuk mengubah alur program atau mendapatkan akses.</p>
+    <div class="tip"><strong>Pelajaran:</strong> Integer overflow adalah celah yang sering diabaikan. Dalam bahasa seperti C, operasi aritmetika pada tipe data terbatas dapat “berputar” dan menghasilkan nilai yang tidak terduga.</div>
+  </div>
+</details>
+
+<!-- ================= LEVEL 21 ================= -->
+<details id="lv21">
+  <summary>Level 21 → 22 (eksploitasi memori)</summary>
+  <div class="content">
+    <pre><code>ssh vortex21@vortex.labs.overthewire.org -p 2228</code></pre>
+    <h3>Kondisi awal</h3>
+    <p>Level ini adalah eksploitasi memori lanjutan. Mungkin melibatkan <strong>penimpaan pointer</strong> atau eksploitasi pada struktur data yang lebih kompleks.</p>
+    <h3>Solusi</h3>
+    <p>Gunakan <code>gdb</code> untuk memahami tata letak memori. Identifikasi target yang bisa ditimpa (pointer, variabel, atau alamat kembali). Susun payload yang tepat, dengan memperhatikan proteksi yang ada (NX, ASLR, canary).</p>
+    <div class="tip"><strong>Pelajaran:</strong> Eksploitasi memori tidak selalu tentang buffer overflow pada stack. Pointer dan struktur data juga bisa menjadi target yang sangat efektif.</div>
+  </div>
+</details>
+
+<!-- ================= LEVEL 22 ================= -->
+<details id="lv22">
+  <summary>Level 22 → 23 (teknik lanjutan)</summary>
+  <div class="content">
+    <pre><code>ssh vortex22@vortex.labs.overthewire.org -p 2228</code></pre>
+    <h3>Kondisi awal</h3>
+    <p>Level ini kemungkinan menggabungkan beberapa teknik yang sudah dipelajari: format string, overflow, atau reversing. Tingkat kesulitannya lebih tinggi dari level sebelumnya.</p>
+    <h3>Solusi</h3>
+    <p>Analisis biner dengan <code>gdb</code> dan <code>objdump</code>. Cari celah yang ada, lalu susun rantai eksploitasi. Jika perlu, gunakan <code>pwntools</code> untuk mengotomatisasi interaksi dan pengiriman payload.</p>
+    <div class="tip"><strong>Pelajaran:</strong> Level-level akhir Vortex sering kali tidak memperkenalkan konsep baru, melainkan menguji kemampuanmu menggabungkan konsep-konsep sebelumnya dalam satu eksploit.</div>
+  </div>
+</details>
+
+<!-- ================= LEVEL 23 ================= -->
+<details id="lv23">
+  <summary>Level 23 → 24 (eksploitasi akhir)</summary>
+  <div class="content">
+    <pre><code>ssh vortex23@vortex.labs.overthewire.org -p 2228</code></pre>
+    <h3>Kondisi awal</h3>
+    <p>Level ini adalah salah satu eksploitasi terakhir di Vortex. Mungkin melibatkan teknik yang lebih canggih, seperti <strong>ROP</strong> (Return-Oriented Programming) atau eksploitasi pada komponen yang lebih kompleks.</p>
+    <h3>Solusi</h3>
+    <p>Bongkar biner, identifikasi proteksi yang aktif, dan susun eksploit yang sesuai. Jika NX aktif dan tidak ada fungsi “menang”, pertimbangkan ROP: cari gadget yang dapat dirangkai untuk memanggil <code>system</code> atau <code>execve</code>.</p>
+    <div class="tip"><strong>Pelajaran:</strong> ROP adalah teknik yang sangat kuat ketika stack tidak dapat dieksekusi. Dengan merangkai gadget yang sudah ada di biner atau libc, kamu bisa melakukan hampir semua hal yang bisa dilakukan shellcode.</div>
+  </div>
+</details>
+
+<!-- ================= LEVEL 24 ================= -->
+<details id="lv24">
+  <summary>Level 24 → 25 (tantangan terakhir sebelum hilang)</summary>
+  <div class="content">
+    <pre><code>ssh vortex24@vortex.labs.overthewire.org -p 2228</code></pre>
+    <h3>Kondisi awal</h3>
+    <p>Level ini adalah salah satu level terakhir yang masih aktif. Deskripsi resminya mungkin tidak tersedia atau sangat singkat. Tujuannya adalah mendapatkan password untuk <code>vortex25</code>.</p>
+    <h3>Solusi</h3>
+    <p>Periksa berkas di <code>/vortex/</code> dan <code>/home/vortex24</code>. Jika ada biner, bongkar dengan <code>gdb</code>. Jika ada kode sumber, baca logikanya. Terapkan teknik yang sesuai (overflow, format string, reversing, atau kombinasi).</p>
+    <div class="tip"><strong>Pelajaran:</strong> Pada level akhir, kemampuan untuk memilih teknik yang tepat berdasarkan analisis adalah kunci. Tidak ada resep tunggal; setiap level bisa berbeda.</div>
+  </div>
+</details>
+
+<!-- ================= LEVEL 25 ================= -->
+<details id="lv25">
+  <summary>Level 25 → 26 (Crackploit — hilang)</summary>
+  <div class="content">
+    <pre><code>ssh vortex25@vortex.labs.overthewire.org -p 2228</code></pre>
+    <h3>Kondisi awal</h3>
+    <p>Deskripsi resmi: “<em>Crackploit: Vortex 25 → 26 is missing. This level seems to have been lost, but we leave its description here for historical reasons.</em>” Jadi, level ini secara resmi <strong>hilang</strong> dari server. Deskripsi historisnya menyebutkan dua tantangan: menemukan password untuk biner (pencarian kamus), lalu memanfaatkannya.</p>
+    <h3>Catatan</h3>
+    <p>Karena level ini hilang, kamu mungkin tidak bisa menyelesaikannya di server saat ini. Jika masih ada, ikuti deskripsi historisnya: gunakan pencarian kamus untuk menemukan password biner di <code>/levels/decode</code>, lalu eksploitasi.</p>
+    <div class="note"><strong>Penting:</strong> Jangan terjebak terlalu lama di level yang sudah hilang. Jika server tidak menyediakan tantangan, lanjutkan ke level berikutnya atau anggap level ini sudah tidak relevan.</div>
+  </div>
+</details>
+
+<!-- ================= LEVEL 26 ================= -->
+<details id="lv26">
+  <summary>Level 26 (Terakhir)</summary>
+  <div class="content">
+    <pre><code>ssh vortex26@vortex.labs.overthewire.org -p 2228</code></pre>
+    <h3>Tujuan</h3>
+    <p>Level 26 adalah level terakhir Vortex. Setelah login, periksa direktori home dan <code>/vortex/</code>.</p>
+    <pre><code>ls -la
+cat README 2&gt;/dev/null</code></pre>
+    <p>Jika tidak ada biner baru untuk mendapatkan password <code>vortex27</code>, berarti kamu sudah menyelesaikan seluruh rangkaian Vortex. Tidak ada Level 27 sebagai level terpisah.</p>
+    <div class="note"><strong>Catatan:</strong> Vortex resmi memiliki 27 level (0–26). Level 25→26 secara historis hilang, tetapi penomoran tetap berlanjut hingga 26. Jika kamu berhasil login sebagai <code>vortex26</code>, kamu telah mencapai akhir permainan.</div>
+  </div>
+</details>
+
+</main>
+
+<footer>
+  Panduan Vortex OverTheWire · bahasa Indonesia · password tidak disertakan
+</footer>
+
+<script>
+  document.querySelectorAll('nav.toc a').forEach(function (a) {
+    a.addEventListener('click', function () {
+      var id = a.getAttribute('href').slice(1);
+      var el = document.getElementById(id);
+      if (el && el.tagName === 'DETAILS') el.open = true;
+    });
+  });
+  function openFromHash() {
+    if (!location.hash) return;
+    var el = document.getElementById(location.hash.slice(1));
+    if (el && el.tagName === 'DETAILS') el.open = true;
+  }
+  window.addEventListener('hashchange', openFromHash);
+  openFromHash();
+  document.getElementById('btnOpenAll').addEventListener('click', function () {
+    document.querySelectorAll('details').forEach(function (d) { d.open = true; });
+  });
+  document.getElementById('btnCloseAll').addEventListener('click', function () {
+    document.querySelectorAll('details').forEach(function (d) { d.open = false; });
+  });
+</script>
+
+</body>
+</html>

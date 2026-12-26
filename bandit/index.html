@@ -1,0 +1,943 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Panduan Bandit OverTheWire (Level 0–33)</title>
+<style>
+  :root {
+    --bg: #0f1117;
+    --panel: #171a23;
+    --border: #2a2f3a;
+    --text: #e6e8ee;
+    --muted: #9aa3b2;
+    --accent: #4ade80;
+    --accent2: #38bdf8;
+    --warn: #fbbf24;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+  }
+  header {
+    padding: 2rem 1.25rem;
+    border-bottom: 1px solid var(--border);
+    background: linear-gradient(180deg, #141824, #0f1117);
+  }
+  header h1 { margin: 0 0 .5rem; font-size: 1.6rem; }
+  header p { margin: 0; color: var(--muted); }
+  main { max-width: 900px; margin: 0 auto; padding: 1.25rem; }
+
+  /* Tombol kontrol */
+  .controls {
+    display: flex;
+    gap: .5rem;
+    margin-bottom: 1rem;
+    flex-wrap: wrap;
+  }
+  .controls button {
+    background: var(--panel);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: .5rem .9rem;
+    font-size: .9rem;
+    cursor: pointer;
+    transition: background .15s, border-color .15s;
+  }
+  .controls button:hover {
+    background: #1e222e;
+    border-color: var(--accent2);
+    color: var(--accent2);
+  }
+
+  /* Daftar isi */
+  nav.toc {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1rem 1.25rem;
+    margin-bottom: 2rem;
+  }
+  nav.toc h2 { font-size: 1rem; margin: 0 0 .5rem; color: var(--accent2); }
+  nav.toc ol {
+    margin: 0;
+    padding-left: 1.25rem;
+    columns: 2;
+    column-gap: 1.5rem;
+  }
+  nav.toc a { color: var(--text); text-decoration: none; }
+  nav.toc a:hover { color: var(--accent); text-decoration: underline; }
+
+  /* Detail / dropdown */
+  details {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    margin-bottom: 1rem;
+    overflow: hidden;
+    transition: border-color .15s;
+  }
+  details[open] {
+    border-color: #2f3a4a;
+  }
+  details summary {
+    cursor: pointer;
+    padding: .9rem 1.25rem;
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: var(--accent);
+    list-style: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    user-select: none;
+    transition: background .15s;
+  }
+  details summary::-webkit-details-marker { display: none; }
+  details summary::after {
+    content: "▸";
+    font-size: 1.1rem;
+    color: var(--muted);
+    transition: transform .2s ease, color .15s;
+    margin-left: 1rem;
+  }
+  details[open] summary::after {
+    transform: rotate(90deg);
+    color: var(--accent);
+  }
+  details summary:hover {
+    background: rgba(74, 222, 128, .07);
+  }
+  details .content {
+    padding: 0 1.25rem 1.25rem;
+    border-top: 1px solid var(--border);
+  }
+  details .content > :first-child { margin-top: 1rem; }
+
+  /* Konten di dalam */
+  h3 { font-size: 1rem; color: var(--accent2); margin: 1rem 0 .35rem; }
+  pre {
+    background: #0b0e14;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: .75rem 1rem;
+    overflow-x: auto;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: .9rem;
+    color: #c9d1d9;
+  }
+  code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    background: #0b0e14;
+    padding: .1rem .35rem;
+    border-radius: 4px;
+    font-size: .88em;
+  }
+  pre code { background: none; padding: 0; }
+  .note {
+    border-left: 4px solid var(--warn);
+    background: rgba(251, 191, 36, .08);
+    padding: .6rem .9rem;
+    border-radius: 6px;
+    margin: .75rem 0;
+    font-size: .93rem;
+  }
+  .note strong { color: var(--warn); }
+  .tip {
+    border-left: 4px solid var(--accent2);
+    background: rgba(56, 189, 248, .08);
+    padding: .6rem .9rem;
+    border-radius: 6px;
+    margin: .75rem 0;
+    font-size: .93rem;
+  }
+  ul { margin: .4rem 0 .8rem; padding-left: 1.25rem; }
+  footer {
+    text-align: center;
+    color: var(--muted);
+    font-size: .85rem;
+    padding: 2rem 1rem;
+    border-top: 1px solid var(--border);
+  }
+  @media (max-width: 600px) {
+    nav.toc ol { columns: 1; }
+  }
+</style>
+
+<style id="hub-back-style">
+  .hub-back {
+    position: fixed; top: 14px; left: 14px; z-index: 999;
+    background: #171a23; color: #38bdf8;
+    border: 1px solid #2a2f3a; border-radius: 8px;
+    padding: 6px 12px; font-size: .85rem; font-weight: 600;
+    text-decoration: none; font-family: system-ui, sans-serif;
+    box-shadow: 0 2px 8px rgba(0,0,0,.35);
+  }
+  .hub-back:hover { border-color: #4ade80; color: #4ade80; }
+</style>
+
+</head>
+<body>
+<a class="hub-back" href="../">← Semua Wargame</a>
+
+<header>
+  <h1>🎯 Panduan Bandit OverTheWire (Level 0–33)</h1>
+  <p>Klik level untuk membuka/menutup. Password tidak ditulis — temukan sendiri di server.</p>
+</header>
+
+<main>
+
+<div class="note">
+  <strong>Penting sebelum mulai:</strong>
+  <ul>
+    <li>Port SSH Bandit adalah <code>2220</code>, bukan 22.</li>
+    <li>Saat mengetik password, layar tidak menampilkan apa pun. Itu normal, langsung tekan Enter.</li>
+    <li>OverTheWire tidak menyimpan progres. Catat setiap password yang kamu temukan.</li>
+    <li>Jalankan perintah <code>ssh</code> dari terminal lokal, bukan dari dalam sesi Bandit.</li>
+  </ul>
+</div>
+
+<div class="controls">
+  <button type="button" id="btnOpenAll">📂 Buka Semua</button>
+  <button type="button" id="btnCloseAll">📁 Tutup Semua</button>
+</div>
+
+<nav class="toc">
+  <h2>Daftar Isi</h2>
+  <ol>
+    <li><a href="#lv0">Level 0 → 1</a></li>
+    <li><a href="#lv1">Level 1 → 2</a></li>
+    <li><a href="#lv2">Level 2 → 3</a></li>
+    <li><a href="#lv3">Level 3 → 4</a></li>
+    <li><a href="#lv4">Level 4 → 5</a></li>
+    <li><a href="#lv5">Level 5 → 6</a></li>
+    <li><a href="#lv6">Level 6 → 7</a></li>
+    <li><a href="#lv7">Level 7 → 8</a></li>
+    <li><a href="#lv8">Level 8 → 9</a></li>
+    <li><a href="#lv9">Level 9 → 10</a></li>
+    <li><a href="#lv10">Level 10 → 11</a></li>
+    <li><a href="#lv11">Level 11 → 12</a></li>
+    <li><a href="#lv12">Level 12 → 13</a></li>
+    <li><a href="#lv13">Level 13 → 14</a></li>
+    <li><a href="#lv14">Level 14 → 15</a></li>
+    <li><a href="#lv15">Level 15 → 16</a></li>
+    <li><a href="#lv16">Level 16 → 17</a></li>
+    <li><a href="#lv17">Level 17 → 18</a></li>
+    <li><a href="#lv18">Level 18 → 19</a></li>
+    <li><a href="#lv19">Level 19 → 20</a></li>
+    <li><a href="#lv20">Level 20 → 21</a></li>
+    <li><a href="#lv21">Level 21 → 22</a></li>
+    <li><a href="#lv22">Level 22 → 23</a></li>
+    <li><a href="#lv23">Level 23 → 24</a></li>
+    <li><a href="#lv24">Level 24 → 25</a></li>
+    <li><a href="#lv25">Level 25 → 26</a></li>
+    <li><a href="#lv26">Level 26 → 27</a></li>
+    <li><a href="#lv27">Level 27 → 28</a></li>
+    <li><a href="#lv28">Level 28 → 29</a></li>
+    <li><a href="#lv29">Level 29 → 30</a></li>
+    <li><a href="#lv30">Level 30 → 31</a></li>
+    <li><a href="#lv31">Level 31 → 32</a></li>
+    <li><a href="#lv32">Level 32 → 33</a></li>
+    <li><a href="#lv33">Level 33 (Terakhir)</a></li>
+  </ol>
+</nav>
+
+<!-- ================= LEVEL 0 ================= -->
+<details id="lv0">
+  <summary>Level 0 → 1</summary>
+  <div class="content">
+    <h3>Login</h3>
+    <pre><code>ssh bandit0@bandit.labs.overthewire.org -p 2220</code></pre>
+    <p>Password: <code>bandit0</code></p>
+    <h3>Tujuan</h3>
+    <p>Baca file <code>readme</code> di home directory.</p>
+    <pre><code>ls
+cat readme</code></pre>
+    <p>Isi <code>readme</code> adalah password untuk <code>bandit1</code>. Catat, lalu:</p>
+    <pre><code>exit</code></pre>
+  </div>
+</details>
+
+<!-- ================= LEVEL 1 ================= -->
+<details id="lv1">
+  <summary>Level 1 → 2</summary>
+  <div class="content">
+    <pre><code>ssh bandit1@bandit.labs.overthewire.org -p 2220</code></pre>
+    <h3>Tujuan</h3>
+    <p>Baca file bernama <code>-</code> di home directory. Karena namanya tanda minus, <code>cat -</code> tidak bekerja seperti biasa.</p>
+    <pre><code>ls -la
+cat ./-</code></pre>
+    <p><code>./-</code> artinya file bernama <code>-</code> di direktori saat ini. Password untuk <code>bandit2</code> ada di dalamnya.</p>
+    <pre><code>exit</code></pre>
+  </div>
+</details>
+
+<!-- ================= LEVEL 2 ================= -->
+<details id="lv2">
+  <summary>Level 2 → 3</summary>
+  <div class="content">
+    <pre><code>ssh bandit2@bandit.labs.overthewire.org -p 2220</code></pre>
+    <h3>Tujuan</h3>
+    <p>Baca file yang namanya mengandung spasi: <code>spaces in this filename</code>.</p>
+    <pre><code>ls
+cat "spaces in this filename"</code></pre>
+    <p>Tanda kutip penting karena ada spasi. Alternatif:</p>
+    <pre><code>cat spaces\ in\ this\ filename</code></pre>
+    <pre><code>exit</code></pre>
+  </div>
+</details>
+
+<!-- ================= LEVEL 3 ================= -->
+<details id="lv3">
+  <summary>Level 3 → 4</summary>
+  <div class="content">
+    <pre><code>ssh bandit3@bandit.labs.overthewire.org -p 2220</code></pre>
+    <h3>Tujuan</h3>
+    <p>Cari file tersembunyi di dalam direktori <code>inhere</code>.</p>
+    <pre><code>ls
+cd inhere
+ls -la</code></pre>
+    <p>File tersembunyi biasanya diawali titik, misalnya <code>.hidden</code>. Baca file itu:</p>
+    <pre><code>cat .hidden</code></pre>
+    <p>Jika nama file tersembunyinya berbeda, gunakan nama yang muncul dari <code>ls -la</code>.</p>
+    <pre><code>exit</code></pre>
+  </div>
+</details>
+
+<!-- ================= LEVEL 4 ================= -->
+<details id="lv4">
+  <summary>Level 4 → 5</summary>
+  <div class="content">
+    <pre><code>ssh bandit4@bandit.labs.overthewire.org -p 2220</code></pre>
+    <h3>Tujuan</h3>
+    <p>Di direktori <code>inhere</code> ada beberapa file. Salah satunya berisi teks yang bisa dibaca manusia.</p>
+    <pre><code>cd inhere
+ls -la
+file ./*</code></pre>
+    <p>Cari file yang bertipe <strong>ASCII text</strong> atau <strong>human-readable</strong>, lalu baca:</p>
+    <pre><code>cat ./nama_file</code></pre>
+    <pre><code>exit</code></pre>
+  </div>
+</details>
+
+<!-- ================= LEVEL 5 ================= -->
+<details id="lv5">
+  <summary>Level 5 → 6</summary>
+  <div class="content">
+    <pre><code>ssh bandit5@bandit.labs.overthewire.org -p 2220</code></pre>
+    <h3>Tujuan</h3>
+    <p>Di direktori <code>inhere</code> ada banyak subdirektori dan file. Cari file dengan kriteria: ukuran <strong>1033 byte</strong>, bisa dibaca manusia, tidak executable.</p>
+    <pre><code>cd inhere
+find . -type f -size 1033c ! -executable</code></pre>
+    <ul>
+      <li><code>.</code> = mulai dari direktori saat ini</li>
+      <li><code>-type f</code> = hanya file biasa</li>
+      <li><code>-size 1033c</code> = ukuran 1033 byte</li>
+      <li><code>! -executable</code> = bukan file executable</li>
+    </ul>
+    <p>Baca file yang ditemukan:</p>
+    <pre><code>cat ./path/ke/file</code></pre>
+    <pre><code>exit</code></pre>
+  </div>
+</details>
+
+<!-- ================= LEVEL 6 ================= -->
+<details id="lv6">
+  <summary>Level 6 → 7</summary>
+  <div class="content">
+    <pre><code>ssh bandit6@bandit.labs.overthewire.org -p 2220</code></pre>
+    <h3>Tujuan</h3>
+    <p>Cari file password <strong>di seluruh server</strong> dengan kriteria: dimiliki user <code>bandit7</code>, group <code>bandit6</code>, ukuran 33 byte.</p>
+    <pre><code>find / -type f -size 33c -user bandit7 -group bandit6 2&gt;/dev/null</code></pre>
+    <ul>
+      <li><code>/</code> = mulai dari root</li>
+      <li><code>2&gt;/dev/null</code> = sembunyikan pesan error “Permission denied”</li>
+    </ul>
+    <p>Baca file yang ditemukan:</p>
+    <pre><code>cat /path/ke/file</code></pre>
+    <pre><code>exit</code></pre>
+  </div>
+</details>
+
+<!-- ================= LEVEL 7 ================= -->
+<details id="lv7">
+  <summary>Level 7 → 8</summary>
+  <div class="content">
+    <pre><code>ssh bandit7@bandit.labs.overthewire.org -p 2220</code></pre>
+    <h3>Tujuan</h3>
+    <p>Di file <code>data.txt</code> ada banyak baris. Password ada di baris yang mengandung kata <strong>millionth</strong>.</p>
+    <pre><code>grep millionth data.txt</code></pre>
+    <p>Atau:</p>
+    <pre><code>cat data.txt | grep millionth</code></pre>
+    <pre><code>exit</code></pre>
+  </div>
+</details>
+
+<!-- ================= LEVEL 8 ================= -->
+<details id="lv8">
+  <summary>Level 8 → 9</summary>
+  <div class="content">
+    <pre><code>ssh bandit8@bandit.labs.overthewire.org -p 2220</code></pre>
+    <h3>Tujuan</h3>
+    <p>Di <code>data.txt</code> ada banyak baris. Password adalah <strong>satu-satunya baris yang hanya muncul sekali</strong>.</p>
+    <pre><code>sort data.txt | uniq -u</code></pre>
+    <ul>
+      <li><code>sort</code> = urutkan agar baris sama berdekatan</li>
+      <li><code>uniq -u</code> = tampilkan hanya baris yang unik</li>
+    </ul>
+    <pre><code>exit</code></pre>
+  </div>
+</details>
+
+<!-- ================= LEVEL 9 ================= -->
+<details id="lv9">
+  <summary>Level 9 → 10</summary>
+  <div class="content">
+    <pre><code>ssh bandit9@bandit.labs.overthewire.org -p 2220</code></pre>
+    <h3>Tujuan</h3>
+    <p>Di <code>data.txt</code> ada banyak data yang sebagian besar tidak bisa dibaca manusia. Password ada di salah satu string yang bisa dibaca manusia dan didahului beberapa karakter <code>=</code>.</p>
+    <pre><code>strings data.txt | grep "=="</code></pre>
+    <p>Jika hasilnya terlalu banyak:</p>
+    <pre><code>strings data.txt | grep "==="</code></pre>
+    <pre><code>exit</code></pre>
+  </div>
+</details>
+
+<!-- ================= LEVEL 10 ================= -->
+<details id="lv10">
+  <summary>Level 10 → 11</summary>
+  <div class="content">
+    <pre><code>ssh bandit10@bandit.labs.overthewire.org -p 2220</code></pre>
+    <h3>Tujuan</h3>
+    <p>Isi <code>data.txt</code> adalah data yang di-encode dengan <strong>Base64</strong>. Kamu harus men-decode-nya.</p>
+    <pre><code>base64 -d data.txt</code></pre>
+    <p><code>-d</code> = decode. Tanpa <code>-d</code>, file justru akan di-encode ulang.</p>
+    <pre><code>exit</code></pre>
+  </div>
+</details>
+
+<!-- ================= LEVEL 11 ================= -->
+<details id="lv11">
+  <summary>Level 11 → 12</summary>
+  <div class="content">
+    <pre><code>ssh bandit11@bandit.labs.overthewire.org -p 2220</code></pre>
+    <h3>Tujuan</h3>
+    <p>Isi <code>data.txt</code> di-encode dengan <strong>ROT13</strong>. Decode dengan <code>tr</code>:</p>
+    <pre><code>cat data.txt | tr 'A-Za-z' 'N-ZA-Mn-za-m'</code></pre>
+    <ul>
+      <li><code>tr</code> = translate, mengganti karakter</li>
+      <li><code>'A-Za-z'</code> = semua huruf besar dan kecil</li>
+      <li><code>'N-ZA-Mn-za-m'</code> = huruf yang digeser 13 posisi</li>
+    </ul>
+    <pre><code>exit</code></pre>
+  </div>
+</details>
+
+<!-- ================= LEVEL 12 ================= -->
+<details id="lv12">
+  <summary>Level 12 → 13</summary>
+  <div class="content">
+    <pre><code>ssh bandit12@bandit.labs.overthewire.org -p 2220</code></pre>
+    <h3>Tujuan</h3>
+    <p><code>data.txt</code> adalah <strong>hexdump</strong> dari file yang telah dikompresi berulang kali (gzip, bzip2, tar, dll). Kembalikan ke bentuk asli dan dekompresi satu per satu.</p>
+    <div class="note"><strong>Catatan:</strong> Direktori home tidak bisa ditulis, jadi bekerja di <code>/tmp</code>.</div>
+    <h3>Langkah 1: Direktori kerja di /tmp</h3>
+    <pre><code>mkdir /tmp/bandit12_kerja
+cp data.txt /tmp/bandit12_kerja/
+cd /tmp/bandit12_kerja</code></pre>
+    <h3>Langkah 2: Kembalikan hexdump ke binary</h3>
+    <pre><code>xxd -r data.txt &gt; data.bin</code></pre>
+    <h3>Langkah 3: Cek tipe file</h3>
+    <pre><code>file data.bin</code></pre>
+    <h3>Langkah 4: Dekompresi berulang kali</h3>
+    <p>Ulangi sampai <code>file</code> melaporkan <code>ASCII text</code>:</p>
+    <ul>
+      <li><strong>gzip</strong>: ganti nama ke <code>.gz</code>, lalu <code>gunzip nama_file.gz</code></li>
+      <li><strong>bzip2</strong>: ganti nama ke <code>.bz2</code>, lalu <code>bunzip2 nama_file.bz2</code></li>
+      <li><strong>tar</strong>: <code>tar xf nama_file.tar</code></li>
+    </ul>
+    <pre><code># contoh alur
+mv data.bin data.gz
+gunzip data.gz
+file data
+
+mv data data.bz2
+bunzip2 data.bz2
+file data
+
+tar xf data.tar
+file data*</code></pre>
+    <p>Setelah <code>file</code> menunjukkan <code>ASCII text</code>, baca file tersebut:</p>
+    <pre><code>cat nama_file</code></pre>
+    <pre><code>exit</code></pre>
+  </div>
+</details>
+
+<!-- ================= LEVEL 13 ================= -->
+<details id="lv13">
+  <summary>Level 13 → 14</summary>
+  <div class="content">
+    <pre><code>ssh bandit13@bandit.labs.overthewire.org -p 2220</code></pre>
+    <h3>Tujuan</h3>
+    <p>Kali ini kamu tidak mendapatkan password, melainkan <strong>private SSH key</strong> untuk login sebagai <code>bandit14</code>.</p>
+    <h3>Langkah 1: Cek file</h3>
+    <pre><code>ls -la</code></pre>
+    <p>Kamu akan melihat <code>sshkey.private</code>.</p>
+    <h3>Langkah 2: Login sebagai bandit14</h3>
+    <p>Dari dalam sesi Bandit 13:</p>
+    <pre><code>ssh -i sshkey.private bandit14@localhost -p 2220</code></pre>
+    <p>Alternatif dari terminal lokal:</p>
+    <pre><code>scp -P 2220 bandit13@bandit.labs.overthewire.org:/home/bandit13/sshkey.private .
+chmod 600 sshkey.private
+ssh -i sshkey.private bandit14@bandit.labs.overthewire.org -p 2220</code></pre>
+    <div class="tip"><code>chmod 600</code> wajib: SSH menolak key yang bisa dibaca user lain.</div>
+    <h3>Langkah 3: Baca password bandit14</h3>
+    <pre><code>cat /etc/bandit_pass/bandit14</code></pre>
+    <pre><code>exit</code></pre>
+  </div>
+</details>
+
+<!-- ================= LEVEL 14 ================= -->
+<details id="lv14">
+  <summary>Level 14 → 15</summary>
+  <div class="content">
+    <pre><code>ssh bandit14@bandit.labs.overthewire.org -p 2220</code></pre>
+    <h3>Tujuan</h3>
+    <p>Kirim password level saat ini ke <strong>port 30000 di localhost</strong>.</p>
+    <h3>Langkah 1: Dapatkan password saat ini</h3>
+    <pre><code>cat /etc/bandit_pass/bandit14</code></pre>
+    <h3>Langkah 2: Kirim ke port 30000</h3>
+    <pre><code>nc localhost 30000</code></pre>
+    <p>Setelah terhubung, tempelkan password <code>bandit14</code>, tekan Enter. Jika benar, server merespons dengan password untuk <code>bandit15</code>.</p>
+    <pre><code>exit</code></pre>
+  </div>
+</details>
+
+<!-- ================= LEVEL 15 ================= -->
+<details id="lv15">
+  <summary>Level 15 → 16</summary>
+  <div class="content">
+    <pre><code>ssh bandit15@bandit.labs.overthewire.org -p 2220</code></pre>
+    <h3>Tujuan</h3>
+    <p>Kirim password ke <strong>port 30001</strong> di localhost menggunakan enkripsi <strong>SSL/TLS</strong>.</p>
+    <h3>Langkah 1: Dapatkan password saat ini</h3>
+    <pre><code>cat /etc/bandit_pass/bandit15</code></pre>
+    <h3>Langkah 2: Hubungkan dengan SSL</h3>
+    <pre><code>openssl s_client -connect localhost:30001</code></pre>
+    <p>Setelah koneksi SSL terbentuk, tempelkan password <code>bandit15</code>, tekan Enter. Server merespons dengan password untuk <code>bandit16</code>.</p>
+    <pre><code>exit</code></pre>
+  </div>
+</details>
+
+<!-- ================= LEVEL 16 ================= -->
+<details id="lv16">
+  <summary>Level 16 → 17</summary>
+  <div class="content">
+    <pre><code>ssh bandit16@bandit.labs.overthewire.org -p 2220</code></pre>
+    <h3>Tujuan</h3>
+    <p>Cari port di rentang <strong>31000–32000</strong> di <code>localhost</code> yang mendukung SSL/TLS dan memberikan <strong>private key</strong> untuk level berikutnya.</p>
+    <h3>Langkah 1: Scan port</h3>
+    <pre><code>nmap -p 31000-32000 localhost</code></pre>
+    <p>Beberapa port terbuka dan menggunakan SSL, tetapi hanya satu yang memberikan kredensial.</p>
+    <h3>Langkah 2: Coba koneksi SSL</h3>
+    <pre><code>ncat --ssl localhost &lt;PORT&gt;</code></pre>
+    <p>Ganti <code>&lt;PORT&gt;</code> dengan port yang menurutmu benar. Jika tepat, setelah mengirim password <code>bandit16</code>, server mengembalikan <strong>private key RSA</strong> untuk login sebagai <code>bandit17</code>.</p>
+    <h3>Langkah 3: Simpan key dan login</h3>
+    <p>Salin private key ke file di komputer lokal (misalnya <code>bandit17.key</code>), lalu:</p>
+    <pre><code>chmod 600 bandit17.key
+ssh -i bandit17.key -p 2220 bandit17@bandit.labs.overthewire.org</code></pre>
+    <pre><code>exit</code></pre>
+  </div>
+</details>
+
+<!-- ================= LEVEL 17 ================= -->
+<details id="lv17">
+  <summary>Level 17 → 18</summary>
+  <div class="content">
+    <pre><code>ssh bandit17@bandit.labs.overthewire.org -p 2220</code></pre>
+    <h3>Tujuan</h3>
+    <p>Ada dua file: <code>passwords.old</code> dan <code>passwords.new</code>. Password untuk level berikutnya ada di <code>passwords.new</code> dan merupakan <strong>satu-satunya baris yang berubah</strong>.</p>
+    <pre><code>diff passwords.old passwords.new</code></pre>
+    <p>Output menunjukkan baris yang berbeda, misalnya <code>42c42</code> diikuti password baru.</p>
+    <pre><code>exit</code></pre>
+  </div>
+</details>
+
+<!-- ================= LEVEL 18 ================= -->
+<details id="lv18">
+  <summary>Level 18 → 19</summary>
+  <div class="content">
+    <pre><code>ssh bandit18@bandit.labs.overthewire.org -p 2220</code></pre>
+    <h3>Tujuan</h3>
+    <p>File <code>.bashrc</code> telah dimodifikasi sehingga kamu <strong>langsung logout</strong> saat login. Password tersimpan di file <code>readme</code>.</p>
+    <div class="tip"><strong>Solusi:</strong> jalankan perintah langsung saat SSH, dari terminal lokal.</div>
+    <pre><code>ssh bandit18@bandit.labs.overthewire.org -p 2220 cat readme</code></pre>
+    <p><code>cat readme</code> dieksekusi sebelum shell sempat menjalankan <code>.bashrc</code>. Password untuk <code>bandit19</code> langsung muncul.</p>
+    <pre><code>exit</code></pre>
+  </div>
+</details>
+
+<!-- ================= LEVEL 19 ================= -->
+<details id="lv19">
+  <summary>Level 19 → 20</summary>
+  <div class="content">
+    <pre><code>ssh bandit19@bandit.labs.overthewire.org -p 2220</code></pre>
+    <h3>Tujuan</h3>
+    <p>Ada <strong>setuid binary</strong> bernama <code>bandit20-do</code>. Jalankan tanpa argumen untuk melihat cara pakainya.</p>
+    <pre><code>./bandit20-do</code></pre>
+    <p>Biasanya output menjelaskan bahwa binary ini menjalankan perintah sebagai user <code>bandit20</code>.</p>
+    <h3>Gunakan untuk membaca password level 20</h3>
+    <pre><code>./bandit20-do cat /etc/bandit_pass/bandit20</code></pre>
+    <pre><code>exit</code></pre>
+  </div>
+</details>
+
+<!-- ================= LEVEL 20 ================= -->
+<details id="lv20">
+  <summary>Level 20 → 21</summary>
+  <div class="content">
+    <pre><code>ssh bandit20@bandit.labs.overthewire.org -p 2220</code></pre>
+    <h3>Tujuan</h3>
+    <p>Ada setuid binary (biasanya <code>suconnect</code>) yang terhubung ke <code>localhost</code> pada port yang kamu tentukan, membaca satu baris, dan membandingkannya dengan password <code>bandit20</code>. Jika cocok, ia mengirim password untuk <code>bandit21</code>.</p>
+    <div class="note"><strong>Perlu dua terminal</strong> (atau gunakan <code>screen</code>/<code>tmux</code>).</div>
+    <h3>Terminal 1: listener</h3>
+    <pre><code>nc -l -p 12345 &lt; /etc/bandit_pass/bandit20</code></pre>
+    <p>Ganti <code>12345</code> dengan port bebas pilihanmu.</p>
+    <h3>Terminal 2: jalankan binary</h3>
+    <pre><code>./suconnect 12345</code></pre>
+    <p>Jika password cocok, <code>suconnect</code> menampilkan password untuk <code>bandit21</code> di terminal kedua.</p>
+    <pre><code>exit</code></pre>
+  </div>
+</details>
+
+<!-- ================= LEVEL 21 ================= -->
+<details id="lv21">
+  <summary>Level 21 → 22</summary>
+  <div class="content">
+    <pre><code>ssh bandit21@bandit.labs.overthewire.org -p 2220</code></pre>
+    <h3>Tujuan</h3>
+    <p>Ada program yang berjalan otomatis melalui <strong>cron</strong>. Cari konfigurasi cron di <code>/etc/cron.d/</code>.</p>
+    <h3>Langkah 1: Lihat direktori cron</h3>
+    <pre><code>ls /etc/cron.d/</code></pre>
+    <p>Biasanya ada file <code>cronjob_bandit22</code>. Baca:</p>
+    <pre><code>cat /etc/cron.d/cronjob_bandit22</code></pre>
+    <h3>Langkah 2: Baca script yang dijalankan</h3>
+    <pre><code>cat /usr/bin/cronjob_bandit22.sh</code></pre>
+    <h3>Langkah 3: Temukan lokasi password</h3>
+    <p>Script biasanya menyalin password <code>bandit22</code> ke file di <code>/tmp/</code> dengan nama yang di-hash. Ikuti petunjuk di script, lalu baca:</p>
+    <pre><code>cat /tmp/nama_file_yang_ditunjukkan_script</code></pre>
+    <pre><code>exit</code></pre>
+  </div>
+</details>
+
+<!-- ================= LEVEL 22 ================= -->
+<details id="lv22">
+  <summary>Level 22 → 23</summary>
+  <div class="content">
+    <pre><code>ssh bandit22@bandit.labs.overthewire.org -p 2220</code></pre>
+    <h3>Tujuan</h3>
+    <p>Sama seperti sebelumnya: ada <strong>cron job</strong> yang berjalan otomatis. Periksa <code>/etc/cron.d/</code>.</p>
+    <h3>Langkah 1: Lihat file cron</h3>
+    <pre><code>ls /etc/cron.d/
+cat /etc/cron.d/cronjob_bandit23</code></pre>
+    <h3>Langkah 2: Baca script</h3>
+    <pre><code>cat /usr/bin/cronjob_bandit23.sh</code></pre>
+    <h3>Langkah 3: Pahami logika script</h3>
+    <p>Script biasanya menggunakan <code>md5sum</code> dari sebuah string (misalnya <code>"I am user bandit23"</code>) untuk membuat nama file di <code>/tmp/</code>. Tiru perhitungannya (sesuaikan dengan isi script):</p>
+    <pre><code>echo "I am user bandit23" | md5sum</code></pre>
+    <p>Hasil hash adalah nama file di <code>/tmp/</code>. Baca:</p>
+    <pre><code>cat /tmp/hash_yang_kamu_dapatkan</code></pre>
+    <pre><code>exit</code></pre>
+  </div>
+</details>
+
+<!-- ================= LEVEL 23 ================= -->
+<details id="lv23">
+  <summary>Level 23 → 24</summary>
+  <div class="content">
+    <pre><code>ssh bandit23@bandit.labs.overthewire.org -p 2220</code></pre>
+    <h3>Tujuan</h3>
+    <p>Kamu harus <strong>membuat script sendiri</strong>. Ada cron job yang berjalan sebagai user <code>bandit24</code> dan mengeksekusi script apa pun yang diletakkan di direktori tertentu (biasanya <code>/var/spool/bandit24/foo</code>).</p>
+    <h3>Langkah 1: Periksa cron job</h3>
+    <pre><code>ls /etc/cron.d/
+cat /etc/cron.d/cronjob_bandit24</code></pre>
+    <h3>Langkah 2: Direktori kerja di /tmp</h3>
+    <pre><code>mkdir /tmp/bandit23_kerja
+cd /tmp/bandit23_kerja</code></pre>
+    <h3>Langkah 3: Buat script</h3>
+    <pre><code>#!/bin/bash
+cat /etc/bandit_pass/bandit24 &gt; /tmp/bandit23_kerja/password_bandit24</code></pre>
+    <h3>Langkah 4: Permission dan salin ke direktori cron</h3>
+    <pre><code>chmod 755 script.sh
+cp script.sh /var/spool/bandit24/foo/</code></pre>
+    <h3>Langkah 5: Tunggu dan baca hasilnya</h3>
+    <p>Tunggu sekitar satu menit, lalu:</p>
+    <pre><code>cat /tmp/bandit23_kerja/password_bandit24</code></pre>
+    <pre><code>exit</code></pre>
+  </div>
+</details>
+
+<!-- ================= LEVEL 24 ================= -->
+<details id="lv24">
+  <summary>Level 24 → 25</summary>
+  <div class="content">
+    <pre><code>ssh bandit24@bandit.labs.overthewire.org -p 2220</code></pre>
+    <h3>Tujuan</h3>
+    <p>Ada daemon di <strong>port 30002</strong> yang memberikan password <code>bandit25</code> jika kamu mengirim password <code>bandit24</code> dan <strong>PIN 4 digit</strong> yang benar. Tidak ada cara mengetahui PIN selain brute-force 10.000 kemungkinan.</p>
+    <h3>Langkah 1: Dapatkan password saat ini</h3>
+    <pre><code>cat /etc/bandit_pass/bandit24</code></pre>
+    <h3>Langkah 2: Buat script brute-force</h3>
+    <pre><code>mkdir /tmp/bandit24_kerja
+cd /tmp/bandit24_kerja
+nano brute.sh</code></pre>
+    <p>Isi script:</p>
+    <pre><code>#!/bin/bash
+password=$(cat /etc/bandit_pass/bandit24)
+for i in $(seq -w 0000 9999); do
+    echo "$password $i" | nc -w 1 localhost 30002
+done</code></pre>
+    <h3>Langkah 3: Jalankan</h3>
+    <pre><code>chmod +x brute.sh
+./brute.sh</code></pre>
+    <div class="note"><strong>Catatan:</strong> proses ini memakan waktu cukup lama. Setelah PIN benar ditemukan, output <code>nc</code> berisi password <code>bandit25</code>.</div>
+    <pre><code>exit</code></pre>
+  </div>
+</details>
+
+<!-- ================= LEVEL 25 ================= -->
+<details id="lv25">
+  <summary>Level 25 → 26</summary>
+  <div class="content">
+    <pre><code>ssh bandit25@bandit.labs.overthewire.org -p 2220</code></pre>
+    <h3>Tujuan</h3>
+    <p>Di home directory ada <strong>private SSH key</strong> untuk <code>bandit26</code> (biasanya <code>bandit26.sshkey</code>). Namun shell <code>bandit26</code> bukan <code>/bin/bash</code>, melainkan script khusus yang langsung keluar. Kamu harus keluar dari restricted shell tersebut.</p>
+    <h3>Langkah 1: Lihat isi direktori</h3>
+    <pre><code>ls -la</code></pre>
+    <h3>Langkah 2: Coba login sebagai bandit26</h3>
+    <pre><code>ssh -i bandit26.sshkey bandit26@localhost -p 2220</code></pre>
+    <p>Kamu akan melihat banner ASCII art lalu koneksi langsung tertutup.</p>
+    <h3>Langkah 3: Escape dari restricted shell</h3>
+    <p>Coba login dengan pseudo-terminal:</p>
+    <pre><code>ssh -i bandit26.sshkey -t bandit26@localhost -p 2220</code></pre>
+    <p>Setelah terhubung, segera tekan <code>v</code> (untuk masuk ke <code>vi</code>/<code>vim</code> jika shell-nya <code>more</code> atau <code>less</code>) atau gunakan teknik escape yang sesuai. Dari dalam editor, jalankan perintah shell:</p>
+    <pre><code>:!bash</code></pre>
+    <p>atau:</p>
+    <pre><code>:set shell=/bin/bash
+:shell</code></pre>
+    <p>Setelah mendapatkan shell <code>bandit26</code>, baca passwordnya:</p>
+    <pre><code>cat /etc/bandit_pass/bandit26</code></pre>
+    <pre><code>exit</code></pre>
+  </div>
+</details>
+
+<!-- ================= LEVEL 26 ================= -->
+<details id="lv26">
+  <summary>Level 26 → 27</summary>
+  <div class="content">
+    <p>Level ini adalah lanjutan langsung dari level sebelumnya. Setelah berhasil keluar dari restricted shell dan mendapatkan shell sebagai <code>bandit26</code>, kamu sudah berada di home directory <code>bandit26</code>.</p>
+    <h3>Langkah 1: Lihat isi direktori</h3>
+    <pre><code>ls -l</code></pre>
+    <p>Kamu akan melihat <code>bandit27-do</code> dengan <strong>SUID bit</strong> aktif.</p>
+    <h3>Langkah 2: Gunakan binary untuk membaca password level 27</h3>
+    <pre><code>./bandit27-do cat /etc/bandit_pass/bandit27</code></pre>
+    <pre><code>exit</code></pre>
+  </div>
+</details>
+
+<!-- ================= LEVEL 27 ================= -->
+<details id="lv27">
+  <summary>Level 27 → 28</summary>
+  <div class="content">
+    <pre><code>ssh bandit27@bandit.labs.overthewire.org -p 2220</code></pre>
+    <h3>Tujuan</h3>
+    <p>Ada <strong>git repository</strong> di <code>ssh://bandit27-git@localhost/home/bandit27-git/repo</code> melalui port 2220. Password user <code>bandit27-git</code> sama dengan password <code>bandit27</code> saat ini.</p>
+    <h3>Langkah 1: Direktori kerja</h3>
+    <pre><code>mkdir /tmp/lv27
+cd /tmp/lv27</code></pre>
+    <h3>Langkah 2: Clone repository</h3>
+    <pre><code>git clone ssh://bandit27-git@localhost:2220/home/bandit27-git/repo</code></pre>
+    <p>Saat diminta password, masukkan password <code>bandit27</code>.</p>
+    <h3>Langkah 3: Baca README</h3>
+    <pre><code>cd repo
+ls -la
+cat README</code></pre>
+    <pre><code>exit</code></pre>
+  </div>
+</details>
+
+<!-- ================= LEVEL 28 ================= -->
+<details id="lv28">
+  <summary>Level 28 → 29</summary>
+  <div class="content">
+    <pre><code>ssh bandit28@bandit.labs.overthewire.org -p 2220</code></pre>
+    <h3>Tujuan</h3>
+    <p>Clone repository <code>bandit28-git</code>, lalu temukan password yang sudah di-redact di README saat ini, tetapi masih tersimpan di <strong>history git</strong>.</p>
+    <h3>Langkah 1: Clone</h3>
+    <pre><code>mkdir /tmp/lv28
+cd /tmp/lv28
+git clone ssh://bandit28-git@localhost:2220/home/bandit28-git/repo
+cd repo</code></pre>
+    <h3>Langkah 2: Lihat README saat ini</h3>
+    <pre><code>cat README.md</code></pre>
+    <p>Password terlihat sebagai <code>xxxxxxxxxx</code> (di-redact).</p>
+    <h3>Langkah 3: Lihat history commit</h3>
+    <pre><code>git log -p</code></pre>
+    <p><code>git log -p</code> menampilkan diff lengkap setiap commit. Kamu akan melihat commit lama yang masih mengandung password asli sebelum di-redact.</p>
+    <p>Alternatif: <code>git log -p README.md</code>.</p>
+    <pre><code>exit</code></pre>
+  </div>
+</details>
+
+<!-- ================= LEVEL 29 ================= -->
+<details id="lv29">
+  <summary>Level 29 → 30</summary>
+  <div class="content">
+    <pre><code>ssh bandit29@bandit.labs.overthewire.org -p 2220</code></pre>
+    <h3>Tujuan</h3>
+    <p>Di repository <code>bandit29-git</code>, password di branch <code>master</code> sudah dihapus (<code>&lt;no passwords in production!&gt;</code>). Cari di <strong>branch lain</strong>.</p>
+    <h3>Langkah 1: Clone</h3>
+    <pre><code>mkdir /tmp/lv29
+cd /tmp/lv29
+git clone ssh://bandit29-git@localhost:2220/home/bandit29-git/repo
+cd repo</code></pre>
+    <h3>Langkah 2: Lihat branch yang tersedia</h3>
+    <pre><code>git branch -a</code></pre>
+    <p>Biasanya ada <code>master</code>, <code>dev</code>, dan <code>sploits-dev</code>. Branch <code>dev</code> kemungkinan masih mengandung password asli.</p>
+    <h3>Langkah 3: Pindah ke branch dev dan baca README</h3>
+    <pre><code>git checkout dev
+cat README.md</code></pre>
+    <p>Alternatif tanpa checkout:</p>
+    <pre><code>git show dev:README.md</code></pre>
+    <pre><code>exit</code></pre>
+  </div>
+</details>
+
+<!-- ================= LEVEL 30 ================= -->
+<details id="lv30">
+  <summary>Level 30 → 31</summary>
+  <div class="content">
+    <pre><code>ssh bandit30@bandit.labs.overthewire.org -p 2220</code></pre>
+    <h3>Tujuan</h3>
+    <p>Di repository <code>bandit30-git</code>, README kosong, history commit tidak mengandung password, dan branch tidak membantu. Password disembunyikan di <strong>git tag</strong>.</p>
+    <h3>Langkah 1: Clone</h3>
+    <pre><code>mkdir /tmp/lv30
+cd /tmp/lv30
+git clone ssh://bandit30-git@localhost:2220/home/bandit30-git/repo
+cd repo</code></pre>
+    <h3>Langkah 2: Lihat isi README</h3>
+    <pre><code>cat README.md</code></pre>
+    <h3>Langkah 3: Cek tag yang ada</h3>
+    <pre><code>git tag</code></pre>
+    <p>Kamu akan melihat satu tag bernama <strong>secret</strong>.</p>
+    <h3>Langkah 4: Tampilkan isi tag</h3>
+    <pre><code>git show secret</code></pre>
+    <pre><code>exit</code></pre>
+  </div>
+</details>
+
+<!-- ================= LEVEL 31 ================= -->
+<details id="lv31">
+  <summary>Level 31 → 32</summary>
+  <div class="content">
+    <pre><code>ssh bandit31@bandit.labs.overthewire.org -p 2220</code></pre>
+    <h3>Tujuan</h3>
+    <p>Kali ini kamu harus <strong>membuat file baru dan mendorongnya (push)</strong> ke repository remote. Repository <code>bandit31-git</code> berisi <code>README</code> yang menjelaskan persyaratannya.</p>
+    <h3>Langkah 1: Clone</h3>
+    <pre><code>mkdir /tmp/lv31
+cd /tmp/lv31
+git clone ssh://bandit31-git@localhost:2220/home/bandit31-git/repo
+cd repo</code></pre>
+    <h3>Langkah 2: Baca instruksi di README</h3>
+    <pre><code>cat README.md</code></pre>
+    <p>Biasanya: buat file <code>key.txt</code> berisi <code>May I come in?</code>, lalu push ke branch <code>master</code>.</p>
+    <h3>Langkah 3: Periksa .gitignore</h3>
+    <div class="note"><strong>Jebakan utama:</strong> <code>.gitignore</code> berisi <code>*.txt</code>, sehingga Git mengabaikan <code>key.txt</code>.</div>
+    <pre><code>ls -la
+cat .gitignore</code></pre>
+    <h3>Langkah 4: Buat file dan hapus .gitignore</h3>
+    <pre><code>rm .gitignore
+echo 'May I come in?' &gt; key.txt</code></pre>
+    <h3>Langkah 5: Add, commit, push</h3>
+    <pre><code>git add -A
+git commit -m "add key.txt"
+git push origin master</code></pre>
+    <p>Jika berhasil, server merespons dengan password untuk <code>bandit32</code>.</p>
+    <pre><code>exit</code></pre>
+  </div>
+</details>
+
+<!-- ================= LEVEL 32 ================= -->
+<details id="lv32">
+  <summary>Level 32 → 33</summary>
+  <div class="content">
+    <pre><code>ssh bandit32@bandit.labs.overthewire.org -p 2220</code></pre>
+    <h3>Tujuan</h3>
+    <p>Kamu masuk ke <strong>UPPERCASE SHELL</strong>, shell terbatas yang mengubah semua input menjadi huruf besar sebelum dieksekusi. Karena perintah Linux case-sensitive, <code>ls</code> menjadi <code>LS</code> dan gagal.</p>
+    <h3>Langkah 1: Kenali perilakunya</h3>
+    <pre><code>ls</code></pre>
+    <p>Perintah diubah menjadi <code>LS</code> dan menghasilkan error atau <code>Permission denied</code>. Ini normal.</p>
+    <h3>Langkah 2: Escape menggunakan $0</h3>
+    <p>Kuncinya adalah variabel spesial <code>$0</code>, yang menyimpan nama shell atau script yang sedang berjalan. Karena <code>$0</code> adalah variabel (bukan perintah yang diketik user), ia tidak melewati proses uppercase.</p>
+    <pre><code>$0</code></pre>
+    <p>Ini menjalankan shell default (<code>/bin/sh</code> atau <code>/bin/bash</code>), dan kamu keluar dari UPPERCASE SHELL menuju shell normal.</p>
+    <h3>Langkah 3: Baca password level 33</h3>
+    <pre><code>cat /etc/bandit_pass/bandit33</code></pre>
+    <pre><code>exit</code></pre>
+  </div>
+</details>
+
+<!-- ================= LEVEL 33 ================= -->
+<details id="lv33">
+  <summary>Level 33 (Terakhir)</summary>
+  <div class="content">
+    <pre><code>ssh bandit33@bandit.labs.overthewire.org -p 2220</code></pre>
+    <p>Gunakan password yang baru saja kamu temukan.</p>
+    <p>Di level ini biasanya ada file <code>README.txt</code> di home directory:</p>
+    <pre><code>ls
+cat README.txt</code></pre>
+    <p>Isinya adalah pesan <strong>selamat</strong> karena kamu telah menyelesaikan seluruh rangkaian Bandit.</p>
+    <pre><code>exit</code></pre>
+  </div>
+</details>
+
+</main>
+
+<footer>
+  Panduan Bandit OverTheWire · bahasa Indonesia · password tidak disertakan
+</footer>
+
+<script>
+  // Klik daftar isi → buka details yang dituju
+  document.querySelectorAll('nav.toc a').forEach(function (a) {
+    a.addEventListener('click', function () {
+      var id = a.getAttribute('href').slice(1);
+      var el = document.getElementById(id);
+      if (el && el.tagName === 'DETAILS') el.open = true;
+    });
+  });
+
+  // Jika URL mengandung hash (mis. dibuka dari bookmark), buka details-nya
+  function openFromHash() {
+    if (!location.hash) return;
+    var el = document.getElementById(location.hash.slice(1));
+    if (el && el.tagName === 'DETAILS') el.open = true;
+  }
+  window.addEventListener('hashchange', openFromHash);
+  openFromHash();
+
+  // Tombol Buka Semua / Tutup Semua
+  document.getElementById('btnOpenAll').addEventListener('click', function () {
+    document.querySelectorAll('details').forEach(function (d) { d.open = true; });
+  });
+  document.getElementById('btnCloseAll').addEventListener('click', function () {
+    document.querySelectorAll('details').forEach(function (d) { d.open = false; });
+  });
+</script>
+
+</body>
+</html>

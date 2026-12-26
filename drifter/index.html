@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Panduan Drifter OverTheWire (Level 0–14)</title>
+<style>
+  :root {
+    --bg: #0f1117; --panel: #171a23; --border: #2a2f3a; --text: #e6e8ee;
+    --muted: #9aa3b2; --accent: #4ade80; --accent2: #38bdf8; --warn: #fbbf24;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg); color: var(--text); line-height: 1.6; }
+  header { padding: 2rem 1.25rem; border-bottom: 1px solid var(--border);
+    background: linear-gradient(180deg, #141824, #0f1117); }
+  header h1 { margin: 0 0 .5rem; font-size: 1.6rem; }
+  header p { margin: 0; color: var(--muted); }
+  main { max-width: 900px; margin: 0 auto; padding: 1.25rem; }
+  .controls { display: flex; gap: .5rem; margin-bottom: 1rem; flex-wrap: wrap; }
+  .controls button { background: var(--panel); color: var(--text); border: 1px solid var(--border);
+    border-radius: 8px; padding: .5rem .9rem; font-size: .9rem; cursor: pointer; transition: background .15s, border-color .15s; }
+  .controls button:hover { background: #1e222e; border-color: var(--accent2); color: var(--accent2); }
+  nav.toc { background: var(--panel); border: 1px solid var(--border); border-radius: 10px;
+    padding: 1rem 1.25rem; margin-bottom: 2rem; }
+  nav.toc h2 { font-size: 1rem; margin: 0 0 .5rem; color: var(--accent2); }
+  nav.toc ol { margin: 0; padding-left: 1.25rem; columns: 2; column-gap: 1.5rem; }
+  nav.toc a { color: var(--text); text-decoration: none; }
+  nav.toc a:hover { color: var(--accent); text-decoration: underline; }
+  details { background: var(--panel); border: 1px solid var(--border); border-radius: 10px;
+    margin-bottom: 1rem; overflow: hidden; transition: border-color .15s; }
+  details[open] { border-color: #2f3a4a; }
+  details summary { cursor: pointer; padding: .9rem 1.25rem; font-size: 1.05rem; font-weight: 600;
+    color: var(--accent); list-style: none; display: flex; align-items: center; justify-content: space-between;
+    user-select: none; transition: background .15s; }
+  details summary::-webkit-details-marker { display: none; }
+  details summary::after { content: "▸"; font-size: 1.1rem; color: var(--muted);
+    transition: transform .2s ease, color .15s; margin-left: 1rem; }
+  details[open] summary::after { transform: rotate(90deg); color: var(--accent); }
+  details summary:hover { background: rgba(74, 222, 128, .07); }
+  details .content { padding: 0 1.25rem 1.25rem; border-top: 1px solid var(--border); }
+  details .content > :first-child { margin-top: 1rem; }
+  h3 { font-size: 1rem; color: var(--accent2); margin: 1rem 0 .35rem; }
+  pre { background: #0b0e14; border: 1px solid var(--border); border-radius: 8px; padding: .75rem 1rem;
+    overflow-x: auto; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: .9rem; color: #c9d1d9; }
+  code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; background: #0b0e14;
+    padding: .1rem .35rem; border-radius: 4px; font-size: .88em; }
+  pre code { background: none; padding: 0; }
+  .note { border-left: 4px solid var(--warn); background: rgba(251, 191, 36, .08);
+    padding: .6rem .9rem; border-radius: 6px; margin: .75rem 0; font-size: .93rem; }
+  .note strong { color: var(--warn); }
+  .tip { border-left: 4px solid var(--accent2); background: rgba(56, 189, 248, .08);
+    padding: .6rem .9rem; border-radius: 6px; margin: .75rem 0; font-size: .93rem; }
+  ul { margin: .4rem 0 .8rem; padding-left: 1.25rem; }
+  footer { text-align: center; color: var(--muted); font-size: .85rem; padding: 2rem 1rem;
+    border-top: 1px solid var(--border); }
+  @media (max-width: 600px) { nav.toc ol { columns: 1; } }
+</style>
+
+<style id="hub-back-style">
+  .hub-back {
+    position: fixed; top: 14px; left: 14px; z-index: 999;
+    background: #171a23; color: #38bdf8;
+    border: 1px solid #2a2f3a; border-radius: 8px;
+    padding: 6px 12px; font-size: .85rem; font-weight: 600;
+    text-decoration: none; font-family: system-ui, sans-serif;
+    box-shadow: 0 2px 8px rgba(0,0,0,.35);
+  }
+  .hub-back:hover { border-color: #4ade80; color: #4ade80; }
+</style>
+
+</head>
+<body>
+<a class="hub-back" href="../">← Semua Wargame</a>
+
+<header>
+  <h1>🌀 Panduan Drifter OverTheWire (Level 0–14)</h1>
+  <p>Klik level untuk membuka/menutup. Password tidak ditulis — temukan sendiri di server. Fokus: eksploitasi biner lanjutan, heap corruption, dan remote syscall.</p>
+</header>
+
+<main>
+
+<div class="note">
+  <strong>Penting sebelum mulai:</strong>
+  <ul>
+    <li>Port SSH Drifter adalah <code>2230</code>, bukan 22.</li>
+    <li>Login pertama: <code>ssh drifter0@drifter.labs.overthewire.org -p 2230</code>, password <code>drifter0</code>.</li>
+    <li>Deskripsi resmi: Drifter adalah wargame “<em>along the lines of Vortex</em>” — artinya tingkat kesulitannya setara atau di atas Vortex.</li>
+    <li>Drifter memiliki <strong>15 level (0–14)</strong> menurut halaman resmi OverTheWire[reference:1].</li>
+    <li>Beberapa level melibatkan <strong>koneksi jaringan ke port lokal</strong>, bukan hanya eksekusi biner.</li>
+    <li>Alat wajib: <code>gdb</code> (dengan <code>pwndbg</code>/<code>gef</code>), <code>pwntools</code>, <code>objdump</code>, <code>python3</code>, dan pemahaman tentang <em>syscall</em> Linux.</li>
+    <li>Password referensi dari writeup publik bisa berbeda; pakai yang benar-benar kamu dapatkan dari server.</li>
+  </ul>
+</div>
+
+<div class="controls">
+  <button type="button" id="btnOpenAll">📂 Buka Semua</button>
+  <button type="button" id="btnCloseAll">📁 Tutup Semua</button>
+</div>
+
+<nav class="toc">
+  <h2>Daftar Isi</h2>
+  <ol>
+    <li><a href="#lv0">Level 0 → 1 (remote syscall proxy)</a></li>
+    <li><a href="#lv1">Level 1 → 2 (heap corruption C++ / vtable)</a></li>
+    <li><a href="#lv2">Level 2 → 3 (eksploitasi lanjutan)</a></li>
+    <li><a href="#lv3">Level 3 → 4 (teknik memori)</a></li>
+    <li><a href="#lv4">Level 4 → 5 (analisis biner)</a></li>
+    <li><a href="#lv5">Level 5 → 6 (eksploitasi stack/heap)</a></li>
+    <li><a href="#lv6">Level 6 → 7 (teknik lanjutan)</a></li>
+    <li><a href="#lv7">Level 7 → 8 (eksploitasi memori)</a></li>
+    <li><a href="#lv8">Level 8 → 9 (reversing + exploit)</a></li>
+    <li><a href="#lv9">Level 9 → 10 (non-exec stack + reversing)</a></li>
+    <li><a href="#lv10">Level 10 → 11 (teknik lanjutan)</a></li>
+    <li><a href="#lv11">Level 11 → 12 (eksploitasi akhir)</a></li>
+    <li><a href="#lv12">Level 12 → 13 (tantangan lanjutan)</a></li>
+    <li><a href="#lv13">Level 13 → 14 (bug di library pihak ketiga)</a></li>
+    <li><a href="#lv14">Level 14 (Terakhir)</a></li>
+  </ol>
+</nav>
+
+<!-- ================= LEVEL 0 ================= -->
+<details id="lv0">
+  <summary>Level 0 → 1 (remote syscall proxy)</summary>
+  <div class="content">
+    <h3>Login</h3>
+    <pre><code>ssh drifter0@drifter.labs.overthewire.org -p 2230</code></pre>
+    <p>Password: <code>drifter0</code></p>
+    <h3>Kondisi awal</h3>
+    <p>Level 0 mendengarkan di <strong>port 1111</strong> pada server Drifter. Ini adalah <em>remote syscall proxy</em> terenkripsi: setelah terhubung, server menyiapkan kunci <strong>RC4</strong> berdasarkan alamat IP dan port klien, membaca 9 integer, mendekripsinya, lalu meneruskannya ke <code>syscall()</code>[reference:2].</p>
+    <p>Tujuanmu adalah membaca file <code>drifter0.password</code> untuk mendapatkan password <code>drifter0</code>.</p>
+    <h3>Solusi</h3>
+    <p>Karena ini adalah syscall proxy, kamu bisa “menyuruh” server melakukan syscall apa pun. Langkah besarnya:</p>
+    <ol>
+      <li>Pelajari bagaimana kunci RC4 dihasilkan (berdasarkan IP dan port).</li>
+      <li>Gunakan <code>mmap2()</code> untuk mengalokasikan memori di server, lalu dapatkan alamatnya dari respons.</li>
+      <li>Gunakan <code>read()</code> (fd 4) untuk membaca nama file ke memori tersebut.</li>
+      <li>Gunakan <code>open()</code> untuk membuka file, lalu <code>read()</code> isinya, dan <code>write()</code> ke socket (fd 4) agar muncul di layarmu.</li>
+    </ol>
+    <p>Karena syscall menggunakan register (bukan stack), kamu perlu memahami pemetaan argumen syscall di Linux x86. Referensi seperti <code>lxr.linux.no</code> atau tabel <code>__NR_read</code> sangat membantu.</p>
+    <div class="tip"><strong>Pelajaran:</strong> Level ini adalah pengantar <em>syscall-oriented programming</em>. Jika kamu bisa mengendalikan syscall, kamu bisa melakukan hampir semua hal di sistem — tanpa perlu shellcode atau buffer overflow.</div>
+  </div>
+</details>
+
+<!-- ================= LEVEL 1 ================= -->
+<details id="lv1">
+  <summary>Level 1 → 2 (heap corruption C++ / vtable)</summary>
+  <div class="content">
+    <pre><code>ssh drifter1@drifter.labs.overthewire.org -p 2230</code></pre>
+    <h3>Kondisi awal</h3>
+    <p>Level 1 adalah <strong>file parsing / heap corruption</strong> dengan kelas C++. Deskripsi resminya secara eksplisit menyebut <em>“SMASHING C++ VPTRS”</em>[reference:3].</p>
+    <h3>Solusi</h3>
+    <p>Kamu tidak perlu melakukan heap exploitation yang rumit. C++ membuat eksploitasi relatif langsung: objek memiliki <strong>vtable pointer (vptr)</strong> di awal memori, dan jika kamu bisa menimpa vptr dengan pointer ke vtable palsu, pemanggilan fungsi virtual berikutnya akan mengikuti alur yang kamu kendalikan.</p>
+    <p>Petunjuk penting dari halaman resmi: <em>ukuran alokasi harus mirip dengan ukuran kelas</em> agar overflow benar-benar mengenai objek/pointer yang tepat[reference:4].</p>
+    <div class="tip"><strong>Pelajaran:</strong> Di C++, <em>vtable hijacking</em> adalah salah satu teknik klasik untuk mengendalikan alur eksekusi. Kamu tidak perlu menimpa return address; cukup menimpa vptr dan menyiapkan vtable palsu.</div>
+  </div>
+</details>
+
+<!-- ================= LEVEL 2 ================= -->
+<details id="lv2">
+  <summary>Level 2 → 3 (eksploitasi lanjutan)</summary>
+  <div class="content">
+    <pre><code>ssh drifter2@drifter.labs.overthewire.org -p 2230</code></pre>
+    <h3>Kondisi awal</h3>
+    <p>Level ini melanjutkan pola eksploitasi biner dengan tingkat kesulitan yang meningkat. Kemungkinan melibatkan <strong>overflow stack atau heap</strong> dengan target yang lebih spesifik, atau kombinasi antara reversing dan exploit.</p>
+    <h3>Solusi</h3>
+    <p>Bongkar biner dengan <code>gdb</code> dan <code>objdump</code>. Identifikasi celahnya, hitung offset yang tepat, dan susun payload. Jika ada proteksi seperti NX atau ASLR, sesuaikan tekniknya (ret2libc, ROP, atau bocorkan alamat terlebih dahulu).</p>
+    <div class="tip"><strong>Pelajaran:</strong> Drifter tidak selalu memberi kode sumber. Kemampuan membaca assembly dan memetakan stack frame dengan <code>gdb</code> adalah keterampilan inti di level ini.</div>
+  </div>
+</details>
+
+<!-- ================= LEVEL 3 ================= -->
+<details id="lv3">
+  <summary>Level 3 → 4 (teknik memori)</summary>
+  <div class="content">
+    <pre><code>ssh drifter3@drifter.labs.overthewire.org -p 2230</code></pre>
+    <h3>Kondisi awal</h3>
+    <p>Level ini kemungkinan melibatkan <strong>teknik manipulasi memori</strong> yang lebih canggih, seperti penimpaan pointer fungsi, GOT overwrite, atau eksploitasi pada struktur data yang lebih kompleks.</p>
+    <h3>Solusi</h3>
+    <p>Fokus pada target yang bisa ditimpa. Periksa apakah ada entri GOT yang bisa diubah, atau pointer yang bisa diarahkan ke fungsi lain. Gunakan <code>readelf</code> untuk melihat relokasi dan GOT, lalu susun payload yang sesuai.</p>
+    <div class="tip"><strong>Pelajaran:</strong> Setelah menguasai stack overflow, langkah berikutnya adalah menimpa target yang lebih “halus” seperti GOT atau pointer fungsi, yang sering kali lebih stabil dan tidak bergantung pada alamat stack.</div>
+  </div>
+</details>
+
+<!-- ================= LEVEL 4 ================= -->
+<details id="lv4">
+  <summary>Level 4 → 5 (analisis biner)</summary>
+  <div class="content">
+    <pre><code>ssh drifter4@drifter.labs.overthewire.org -p 2230</code></pre>
+    <h3>Kondisi awal</h3>
+    <p>Level ini menuntut <strong>analisis biner yang mendalam</strong>. Mungkin ada fungsi-fungsi yang tidak dipanggil, atau logika yang harus direverse sepenuhnya sebelum eksploitasi bisa dilakukan.</p>
+    <h3>Solusi</h3>
+    <p>Gunakan <code>objdump -d</code> dan <code>gdb</code> untuk memetakan alur program. Cari fungsi yang menangani input, perhatikan perbandingan dan pemeriksaan yang ada. Setelah memahami logikanya, susun input yang memanfaatkan celah yang ditemukan.</p>
+    <div class="tip"><strong>Pelajaran:</strong> Reversing dan eksploitasi bukan dua hal terpisah; di Drifter, kamu sering harus memahami program sepenuhnya sebelum bisa menyerangnya.</div>
+  </div>
+</details>
+
+<!-- ================= LEVEL 5 ================= -->
+<details id="lv5">
+  <summary>Level 5 → 6 (eksploitasi stack/heap)</summary>
+  <div class="content">
+    <pre><code>ssh drifter5@drifter.labs.overthewire.org -p 2230</code></pre>
+    <h3>Kondisi awal</h3>
+    <p>Level ini kembali ke <strong>eksploitasi stack atau heap</strong>, tetapi dengan tingkat kerumitan yang lebih tinggi. Mungkin ada pembatasan karakter, atau target yang harus ditimpa berada di lokasi yang sulit dijangkau.</p>
+    <h3>Solusi</h3>
+    <p>Identifikasi target dengan <code>gdb</code>. Jika ada pembatasan, gunakan encoding atau teknik <em>alphanumeric</em>. Jika target adalah pointer di heap, pahami struktur alokasi memori dan susun payload yang menimpa pointer tersebut dengan alamat yang diinginkan.</p>
+    <div class="tip"><strong>Pelajaran:</strong> Heap exploitation membutuhkan pemahaman tentang bagaimana alokasi dan pembebasan memori bekerja. Drifter adalah tempat yang baik untuk melatih keterampilan ini.</div>
+  </div>
+</details>
+
+<!-- ================= LEVEL 6 ================= -->
+<details id="lv6">
+  <summary>Level 6 → 7 (teknik lanjutan)</summary>
+  <div class="content">
+    <pre><code>ssh drifter6@drifter.labs.overthewire.org -p 2230</code></pre>
+    <h3>Kondisi awal</h3>
+    <p>Level ini kemungkinan menggabungkan beberapa teknik sebelumnya: reversing, overflow, dan manipulasi pointer. Tingkat kesulitannya berada di atas level-level awal.</p>
+    <h3>Solusi</h3>
+    <p>Gunakan pendekatan sistematis: pahami program, identifikasi celah, tentukan target, lalu susun eksploit. Jangan ragu kembali ke level sebelumnya jika ada konsep yang belum matang.</p>
+    <div class="tip"><strong>Pelajaran:</strong> Di level menengah Drifter, “teknik” bukan hal baru, melainkan kombinasi dari konsep-konsep yang sudah ada.</div>
+  </div>
+</details>
+
+<!-- ================= LEVEL 7 ================= -->
+<details id="lv7">
+  <summary>Level 7 → 8 (eksploitasi memori)</summary>
+  <div class="content">
+    <pre><code>ssh drifter7@drifter.labs.overthewire.org -p 2230</code></pre>
+    <h3>Kondisi awal</h3>
+    <p>Level ini melanjutkan eksploitasi memori dengan target yang mungkin lebih kompleks, seperti struktur data bersarang atau pointer yang harus ditimpa secara bertahap.</p>
+    <h3>Solusi</h3>
+    <p>Petakan tata letak memori dengan <code>gdb</code>. Jika target adalah pointer, pastikan kamu mengendalikan alamat yang ditunjuk. Gunakan <code>pwntools</code> untuk mengotomatisasi interaksi dan pengiriman payload.</p>
+    <div class="tip"><strong>Pelajaran:</strong> Eksploitasi yang melibatkan beberapa pointer sering membutuhkan perhitungan yang cermat; jangan menebak, ukur dengan <code>gdb</code>.</div>
+  </div>
+</details>
+
+<!-- ================= LEVEL 8 ================= -->
+<details id="lv8">
+  <summary>Level 8 → 9 (reversing + exploit)</summary>
+  <div class="content">
+    <pre><code>ssh drifter8@drifter.labs.overthewire.org -p 2230</code></pre>
+    <h3>Kondisi awal</h3>
+    <p>Level ini menuntut <strong>reversing yang lebih dalam</strong> sebelum eksploitasi bisa dilakukan. Mungkin ada algoritma yang harus dipahami, atau pemeriksaan yang harus dilewati dengan cara yang tidak biasa.</p>
+    <h3>Solusi</h3>
+    <p>Bongkar biner, pahami alur logikanya, dan cari titik di mana input pengguna memengaruhi keputusan penting. Setelah itu, susun input yang memanfaatkan celah tersebut, apakah itu overflow, format string, atau manipulasi logika.</p>
+    <div class="tip"><strong>Pelajaran:</strong> Reversing adalah keterampilan yang semakin penting di level atas Drifter. Semakin baik kamu memahami program, semakin mudah menemukan celahnya.</div>
+  </div>
+</details>
+
+<!-- ================= LEVEL 9 ================= -->
+<details id="lv9">
+  <summary>Level 9 → 10 (non-exec stack + reversing)</summary>
+  <div class="content">
+    <pre><code>ssh drifter9@drifter.labs.overthewire.org -p 2230</code></pre>
+    <h3>Kondisi awal</h3>
+    <p>Deskripsi resmi: <em>“If you’re not a pro at this stuff yet, here’s some additional practice. Beware of the nonexec stack. Go go power reverser.”</em>[reference:5]. Ada dua petunjuk penting: <strong>stack tidak dapat dieksekusi</strong> (NX aktif) dan kamu harus melakukan <strong>reversing</strong>.</p>
+    <h3>Solusi</h3>
+    <p>Karena stack tidak dapat dieksekusi, shellcode di stack tidak akan berjalan. Kamu perlu menggunakan <strong>ret2libc</strong> atau <strong>ROP</strong>: cari alamat <code>system</code> dan string <code>/bin/sh</code> di libc, lalu susun payload yang memanggil fungsi tersebut. Reversing diperlukan untuk memahami bagaimana cara mengendalikan alamat kembali.</p>
+    <div class="tip"><strong>Pelajaran:</strong> NX adalah pertahanan dasar, dan ret2libc adalah jawaban klasiknya. Di Drifter, kamu akan sering menghadapi kombinasi proteksi dan reversing.</div>
+  </div>
+</details>
+
+<!-- ================= LEVEL 10 ================= -->
+<details id="lv10">
+  <summary>Level 10 → 11 (teknik lanjutan)</summary>
+  <div class="content">
+    <pre><code>ssh drifter10@drifter.labs.overthewire.org -p 2230</code></pre>
+    <h3>Kondisi awal</h3>
+    <p>Level ini kemungkinan melibatkan <strong>teknik eksploitasi yang lebih canggih</strong>, seperti ROP yang lebih kompleks, atau kombinasi antara beberapa kerentanan dalam satu program.</p>
+    <h3>Solusi</h3>
+    <p>Jika ret2libc sederhana tidak cukup, pertimbangkan ROP: cari gadget yang dapat dirangkai untuk menyiapkan register dan memanggil <code>system</code> atau <code>execve</code>. Gunakan alat seperti <code>ROPgadget</code> atau fitur ROP di <code>pwntools</code>.</p>
+    <div class="tip"><strong>Pelajaran:</strong> ROP adalah teknik yang sangat kuat ketika NX aktif dan tidak ada fungsi “menang” yang bisa dipanggil langsung.</div>
+  </div>
+</details>
+
+<!-- ================= LEVEL 11 ================= -->
+<details id="lv11">
+  <summary>Level 11 → 12 (eksploitasi akhir)</summary>
+  <div class="content">
+    <pre><code>ssh drifter11@drifter.labs.overthewire.org -p 2230</code></pre>
+    <h3>Kondisi awal</h3>
+    <p>Level ini adalah salah satu eksploitasi terakhir sebelum level 13 yang melibatkan library pihak ketiga. Mungkin ada target yang tidak biasa, atau mekanisme yang harus dilewati dengan teknik yang belum pernah kamu gunakan.</p>
+    <h3>Solusi</h3>
+    <p>Analisis biner dengan cermat. Periksa semua proteksi yang aktif (NX, ASLR, canary, PIE). Sesuaikan teknik eksploitasi dengan proteksi yang ada. Jika perlu, bocorkan alamat terlebih dahulu melalui format string atau fungsi <code>puts</code> sebelum melakukan overwrite.</p>
+    <div class="tip"><strong>Pelajaran:</strong> Di level akhir, fleksibilitas adalah kunci. Tidak ada satu teknik yang cocok untuk semua; kamu harus memilih berdasarkan analisis.</div>
+  </div>
+</details>
+
+<!-- ================= LEVEL 12 ================= -->
+<details id="lv12">
+  <summary>Level 12 → 13 (tantangan lanjutan)</summary>
+  <div class="content">
+    <pre><code>ssh drifter12@drifter.labs.overthewire.org -p 2230</code></pre>
+    <h3>Kondisi awal</h3>
+    <p>Level ini adalah jembatan menuju level 13 yang melibatkan library eksternal. Kemungkinan ada tantangan yang menggabungkan reversing, eksploitasi, dan pemahaman tentang bagaimana program berinteraksi dengan library.</p>
+    <h3>Solusi</h3>
+    <p>Periksa apakah program menggunakan library eksternal. Jika ya, pahami bagaimana library tersebut dipanggil dan apakah ada kelemahan pada cara program berinteraksi dengannya. Susun eksploit yang memanfaatkan interaksi tersebut.</p>
+    <div class="tip"><strong>Pelajaran:</strong> Program nyata sering menggunakan library pihak ketiga. Memahami bagaimana library berinteraksi dengan kode utama adalah keterampilan yang sangat berharga.</div>
+  </div>
+</details>
+
+<!-- ================= LEVEL 13 ================= -->
+<details id="lv13">
+  <summary>Level 13 → 14 (bug di library pihak ketiga)</summary>
+  <div class="content">
+    <pre><code>ssh drifter13@drifter.labs.overthewire.org -p 2230</code></pre>
+    <h3>Kondisi awal</h3>
+    <p>Deskripsi resmi: <em>“This level utilises code from several places. The main vulnerable code lies in a 3rd party library. The other code present may allow you to more easily gain code execution. The library code can be found in /drifter/drifter14_src/”</em>[reference:6].</p>
+    <h3>Solusi</h3>
+    <p>Kode sumber library tersedia di <code>/drifter/drifter14_src/</code>. Baca kode tersebut untuk menemukan kerentanan. Karena ini library pihak ketiga, kemungkinan kerentanannya adalah <strong>buffer overflow</strong> atau <strong>format string</strong> yang sudah dikenal. Gunakan kode lain yang ada di program untuk mempermudah eksploitasi (misalnya fungsi yang bisa membantumu mengendalikan alamat).</p>
+    <div class="tip"><strong>Pelajaran:</strong> Kerentanan di library pihak ketiga adalah masalah nyata di dunia industri. Banyak sistem yang aman secara internal menjadi rentan karena library yang mereka gunakan memiliki celah.</div>
+  </div>
+</details>
+
+<!-- ================= LEVEL 14 ================= -->
+<details id="lv14">
+  <summary>Level 14 (Terakhir)</summary>
+  <div class="content">
+    <pre><code>ssh drifter14@drifter.labs.overthewire.org -p 2230</code></pre>
+    <h3>Tujuan</h3>
+    <p>Level 14 adalah level terakhir Drifter. Setelah login, periksa direktori home dan <code>/drifter/</code>.</p>
+    <pre><code>ls -la
+cat README 2&gt;/dev/null</code></pre>
+    <p>Jika tidak ada biner baru untuk mendapatkan password <code>drifter15</code>, berarti kamu sudah menyelesaikan seluruh 15 level Drifter.</p>
+    <div class="note"><strong>Catatan:</strong> Drifter resmi memiliki 15 level (0–14), sesuai halaman OverTheWire[reference:7]. Jika kamu berhasil login sebagai <code>drifter14</code>, kamu telah mencapai akhir permainan.</div>
+  </div>
+</details>
+
+</main>
+
+<footer>
+  Panduan Drifter OverTheWire · bahasa Indonesia · password tidak disertakan
+</footer>
+
+<script>
+  document.querySelectorAll('nav.toc a').forEach(function (a) {
+    a.addEventListener('click', function () {
+      var id = a.getAttribute('href').slice(1);
+      var el = document.getElementById(id);
+      if (el && el.tagName === 'DETAILS') el.open = true;
+    });
+  });
+  function openFromHash() {
+    if (!location.hash) return;
+    var el = document.getElementById(location.hash.slice(1));
+    if (el && el.tagName === 'DETAILS') el.open = true;
+  }
+  window.addEventListener('hashchange', openFromHash);
+  openFromHash();
+  document.getElementById('btnOpenAll').addEventListener('click', function () {
+    document.querySelectorAll('details').forEach(function (d) { d.open = true; });
+  });
+  document.getElementById('btnCloseAll').addEventListener('click', function () {
+    document.querySelectorAll('details').forEach(function (d) { d.open = false; });
+  });
+</script>
+
+</body>
+</html>

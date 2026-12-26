@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Panduan Wargame OverTheWire — ASGETARAVIA</title>
+<meta name="description" content="Panduan lengkap 12 wargame OverTheWire dalam bahasa Indonesia: Bandit, Natas, Leviathan, Krypton, Narnia, Behemoth, Utumno, Maze, Vortex, Manpage, Drifter, FormulaOne.">
+<style>
+  :root {
+    --bg: #0f1117;
+    --panel: #171a23;
+    --border: #2a2f3a;
+    --text: #e6e8ee;
+    --muted: #9aa3b2;
+    --accent: #4ade80;
+    --accent2: #38bdf8;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+  }
+  header {
+    padding: 2rem 1.25rem;
+    border-bottom: 1px solid var(--border);
+    background: linear-gradient(180deg, #141824, #0f1117);
+    text-align: center;
+  }
+  header h1 { margin: 0 0 .4rem; font-size: 1.6rem; }
+  header p { margin: 0; color: var(--muted); font-size: .95rem; }
+  main { max-width: 1000px; margin: 0 auto; padding: 1.5rem 1.25rem 2.5rem; }
+
+  .intro {
+    border-left: 4px solid var(--accent2);
+    background: rgba(56, 189, 248, .08);
+    padding: .75rem 1rem;
+    border-radius: 6px;
+    font-size: .92rem;
+    margin-bottom: 1.75rem;
+  }
+
+  .section-label {
+    font-size: .78rem;
+    font-weight: 700;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--accent2);
+    margin: 1.5rem 0 .75rem;
+  }
+
+  .wargame-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: .85rem;
+  }
+
+  .wargame-card {
+    display: flex;
+    flex-direction: column;
+    gap: .3rem;
+    padding: 1.1rem 1.15rem;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    text-decoration: none;
+    color: var(--text);
+    transition: border-color .15s, transform .15s, background .15s;
+  }
+  .wargame-card:hover {
+    border-color: var(--accent2);
+    background: #1c202c;
+    transform: translateY(-2px);
+  }
+  .wargame-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .5rem;
+  }
+  .wargame-ico { font-size: 1.45rem; }
+  .wargame-level {
+    font-size: .75rem;
+    font-weight: 700;
+    padding: .15rem .5rem;
+    border-radius: 999px;
+    background: rgba(74, 222, 128, .12);
+    color: var(--accent);
+    border: 1px solid rgba(74, 222, 128, .25);
+  }
+  .wargame-card b {
+    font-size: 1.05rem;
+    color: var(--text);
+    margin-top: .15rem;
+  }
+  .wargame-desc {
+    font-size: .85rem;
+    color: var(--muted);
+    flex: 1;
+  }
+  .wargame-meta {
+    font-size: .75rem;
+    color: var(--accent2);
+    margin-top: .35rem;
+  }
+
+  footer {
+    text-align: center;
+    color: var(--muted);
+    font-size: .85rem;
+    padding: 2rem 1rem;
+    border-top: 1px solid var(--border);
+  }
+  footer a { color: var(--accent2); text-decoration: none; }
+  footer a:hover { text-decoration: underline; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🎯 Panduan Wargame OverTheWire</h1>
+  <p>Panduan step-by-step bahasa Indonesia untuk 12 wargame OverTheWire.</p>
+</header>
+
+<main>
+  <div class="intro">
+    Urutan yang disarankan: mulai dari <strong>Bandit</strong> (dasar Linux &amp; SSH), lalu pilih <strong>Natas</strong>, <strong>Krypton</strong>, atau <strong>Leviathan</strong>. Setelah itu lanjut ke tantangan biner seperti <strong>Narnia</strong>, <strong>Behemoth</strong>, <strong>Utumno</strong>, <strong>Maze</strong>, dan lainnya.
+  </div>
+
+  <div class="section-label">Dasar — Linux, Web, Kriptografi</div>
+  <div class="wargame-grid">
+
+    <a class="wargame-card" href="bandit/">
+      <div class="wargame-top">
+        <span class="wargame-ico">🎯</span>
+        <span class="wargame-level">0–33</span>
+      </div>
+      <b>Bandit</b>
+      <span class="wargame-desc">Dasar Unix/Linux, SSH, manipulasi file, dan perintah shell.</span>
+      <span class="wargame-meta">SSH · port 2220</span>
+    </a>
+
+    <a class="wargame-card" href="natas/">
+      <div class="wargame-top">
+        <span class="wargame-ico">🌐</span>
+        <span class="wargame-level">0–34</span>
+      </div>
+      <b>Natas</b>
+      <span class="wargame-desc">Keamanan web sisi server: PHP, SQL injection, XSS, dan autentikasi.</span>
+      <span class="wargame-meta">Web · natasX.natas.labs.overthewire.org</span>
+    </a>
+
+    <a class="wargame-card" href="leviathan/">
+      <div class="wargame-top">
+        <span class="wargame-ico">🔍</span>
+        <span class="wargame-level">0–7</span>
+      </div>
+      <b>Leviathan</b>
+      <span class="wargame-desc">Reverse engineering dan analisis program dinamis/statis.</span>
+      <span class="wargame-meta">SSH · port 2223</span>
+    </a>
+
+    <a class="wargame-card" href="krypton/">
+      <div class="wargame-top">
+        <span class="wargame-ico">🔐</span>
+        <span class="wargame-level">0–7</span>
+      </div>
+      <b>Krypton</b>
+      <span class="wargame-desc">Kriptografi klasik dan cipher.</span>
+      <span class="wargame-meta">SSH · port 2231</span>
+    </a>
+
+  </div>
+
+  <div class="section-label">Menengah — Eksploitasi Biner &amp; Auditing</div>
+  <div class="wargame-grid">
+
+    <a class="wargame-card" href="narnia/">
+      <div class="wargame-top">
+        <span class="wargame-ico">💥</span>
+        <span class="wargame-level">0–9</span>
+      </div>
+      <b>Narnia</b>
+      <span class="wargame-desc">Eksploitasi biner dasar: buffer overflow dan shellcode.</span>
+      <span class="wargame-meta">SSH · port 2226</span>
+    </a>
+
+    <a class="wargame-card" href="behemoth/">
+      <div class="wargame-top">
+        <span class="wargame-ico">🐉</span>
+        <span class="wargame-level">0–8</span>
+      </div>
+      <b>Behemoth</b>
+      <span class="wargame-desc">Buffer overflow, race condition, dan privilege escalation.</span>
+      <span class="wargame-meta">SSH · port 2221</span>
+    </a>
+
+    <a class="wargame-card" href="utumno/">
+      <div class="wargame-top">
+        <span class="wargame-ico">🔥</span>
+        <span class="wargame-level">0–8</span>
+      </div>
+      <b>Utumno</b>
+      <span class="wargame-desc">Eksploitasi biner tingkat lanjut.</span>
+      <span class="wargame-meta">SSH · port 2227</span>
+    </a>
+
+    <a class="wargame-card" href="maze/">
+      <div class="wargame-top">
+        <span class="wargame-ico">🌀</span>
+        <span class="wargame-level">0–8</span>
+      </div>
+      <b>Maze</b>
+      <span class="wargame-desc">Eksploitasi + reverse engineering dengan gdb.</span>
+      <span class="wargame-meta">SSH · port 2225</span>
+    </a>
+
+    <a class="wargame-card" href="manpage/">
+      <div class="wargame-top">
+        <span class="wargame-ico">📖</span>
+        <span class="wargame-level">0–7</span>
+      </div>
+      <b>Manpage</b>
+      <span class="wargame-desc">Kesalahan umum pemrograman C dan auditing lewat man page.</span>
+      <span class="wargame-meta">SSH · port 2224</span>
+    </a>
+
+  </div>
+
+  <div class="section-label">Lanjutan — Eksploitasi Tingkat Tinggi</div>
+  <div class="wargame-grid">
+
+    <a class="wargame-card" href="vortex/">
+      <div class="wargame-top">
+        <span class="wargame-ico">🌪️</span>
+        <span class="wargame-level">0–26</span>
+      </div>
+      <b>Vortex</b>
+      <span class="wargame-desc">Eksploitasi lanjutan: remote syscall dan format string.</span>
+      <span class="wargame-meta">SSH · vortex.labs.overthewire.org</span>
+    </a>
+
+    <a class="wargame-card" href="drifter/">
+      <div class="wargame-top">
+        <span class="wargame-ico">🛰️</span>
+        <span class="wargame-level">0–14</span>
+      </div>
+      <b>Drifter</b>
+      <span class="wargame-desc">Eksploitasi lanjutan dengan remote syscall proxy.</span>
+      <span class="wargame-meta">SSH · port 2230</span>
+    </a>
+
+    <a class="wargame-card" href="formulaone/">
+      <div class="wargame-top">
+        <span class="wargame-ico">🏎️</span>
+        <span class="wargame-level">FormulaOne</span>
+      </div>
+      <b>FormulaOne</b>
+      <span class="wargame-desc">Tantangan eksploitasi lanjutan OverTheWire.</span>
+      <span class="wargame-meta">SSH · formulaone.labs.overthewire.org</span>
+    </a>
+
+  </div>
+</main>
+
+<footer>
+  <a href="https://astuhariani.my.id/">ASGETARAVIA</a> ·
+  <a href="https://elearning.astuhariani.my.id/">E-Learning</a> ·
+  <a href="https://lab.astuhariani.my.id/">Virtual Lab</a>
+  <p style="margin:.5rem 0 0">Panduan Wargame OverTheWire · bahasa Indonesia</p>
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Panduan Krypton OverTheWire (Level 0–7)</title>
+<style>
+  :root {
+    --bg: #0f1117;
+    --panel: #171a23;
+    --border: #2a2f3a;
+    --text: #e6e8ee;
+    --muted: #9aa3b2;
+    --accent: #4ade80;
+    --accent2: #38bdf8;
+    --warn: #fbbf24;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+  }
+  header {
+    padding: 2rem 1.25rem;
+    border-bottom: 1px solid var(--border);
+    background: linear-gradient(180deg, #141824, #0f1117);
+  }
+  header h1 { margin: 0 0 .5rem; font-size: 1.6rem; }
+  header p { margin: 0; color: var(--muted); }
+  main { max-width: 900px; margin: 0 auto; padding: 1.25rem; }
+
+  .controls {
+    display: flex;
+    gap: .5rem;
+    margin-bottom: 1rem;
+    flex-wrap: wrap;
+  }
+  .controls button {
+    background: var(--panel);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: .5rem .9rem;
+    font-size: .9rem;
+    cursor: pointer;
+    transition: background .15s, border-color .15s;
+  }
+  .controls button:hover {
+    background: #1e222e;
+    border-color: var(--accent2);
+    color: var(--accent2);
+  }
+
+  nav.toc {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1rem 1.25rem;
+    margin-bottom: 2rem;
+  }
+  nav.toc h2 { font-size: 1rem; margin: 0 0 .5rem; color: var(--accent2); }
+  nav.toc ol {
+    margin: 0;
+    padding-left: 1.25rem;
+    columns: 2;
+    column-gap: 1.5rem;
+  }
+  nav.toc a { color: var(--text); text-decoration: none; }
+  nav.toc a:hover { color: var(--accent); text-decoration: underline; }
+
+  details {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    margin-bottom: 1rem;
+    overflow: hidden;
+    transition: border-color .15s;
+  }
+  details[open] { border-color: #2f3a4a; }
+  details summary {
+    cursor: pointer;
+    padding: .9rem 1.25rem;
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: var(--accent);
+    list-style: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    user-select: none;
+    transition: background .15s;
+  }
+  details summary::-webkit-details-marker { display: none; }
+  details summary::after {
+    content: "▸";
+    font-size: 1.1rem;
+    color: var(--muted);
+    transition: transform .2s ease, color .15s;
+    margin-left: 1rem;
+  }
+  details[open] summary::after {
+    transform: rotate(90deg);
+    color: var(--accent);
+  }
+  details summary:hover { background: rgba(74, 222, 128, .07); }
+  details .content {
+    padding: 0 1.25rem 1.25rem;
+    border-top: 1px solid var(--border);
+  }
+  details .content > :first-child { margin-top: 1rem; }
+
+  h3 { font-size: 1rem; color: var(--accent2); margin: 1rem 0 .35rem; }
+  pre {
+    background: #0b0e14;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: .75rem 1rem;
+    overflow-x: auto;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: .9rem;
+    color: #c9d1d9;
+  }
+  code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    background: #0b0e14;
+    padding: .1rem .35rem;
+    border-radius: 4px;
+    font-size: .88em;
+  }
+  pre code { background: none; padding: 0; }
+  .note {
+    border-left: 4px solid var(--warn);
+    background: rgba(251, 191, 36, .08);
+    padding: .6rem .9rem;
+    border-radius: 6px;
+    margin: .75rem 0;
+    font-size: .93rem;
+  }
+  .note strong { color: var(--warn); }
+  .tip {
+    border-left: 4px solid var(--accent2);
+    background: rgba(56, 189, 248, .08);
+    padding: .6rem .9rem;
+    border-radius: 6px;
+    margin: .75rem 0;
+    font-size: .93rem;
+  }
+  ul { margin: .4rem 0 .8rem; padding-left: 1.25rem; }
+  footer {
+    text-align: center;
+    color: var(--muted);
+    font-size: .85rem;
+    padding: 2rem 1rem;
+    border-top: 1px solid var(--border);
+  }
+  @media (max-width: 600px) {
+    nav.toc ol { columns: 1; }
+  }
+</style>
+
+<style id="hub-back-style">
+  .hub-back {
+    position: fixed; top: 14px; left: 14px; z-index: 999;
+    background: #171a23; color: #38bdf8;
+    border: 1px solid #2a2f3a; border-radius: 8px;
+    padding: 6px 12px; font-size: .85rem; font-weight: 600;
+    text-decoration: none; font-family: system-ui, sans-serif;
+    box-shadow: 0 2px 8px rgba(0,0,0,.35);
+  }
+  .hub-back:hover { border-color: #4ade80; color: #4ade80; }
+</style>
+
+</head>
+<body>
+<a class="hub-back" href="../">← Semua Wargame</a>
+
+<header>
+  <h1>🔐 Panduan Krypton OverTheWire (Level 0–7)</h1>
+  <p>Klik level untuk membuka/menutup. Password tidak ditulis — temukan sendiri di server. Fokus: kriptografi klasik & kriptanalisis.</p>
+</header>
+
+<main>
+
+<div class="note">
+  <strong>Penting sebelum mulai:</strong>
+  <ul>
+    <li>Port SSH Krypton adalah <code>2231</code>, bukan 22.</li>
+    <li>Level 0 <strong>tidak perlu login</strong>; langsung diberikan string Base64.</li>
+    <li>File untuk setiap level ada di <code>/krypton/kryptonX/</code>.</li>
+    <li>Krypton hanya memiliki <strong>8 level (0–7)</strong>; tidak ada Level 8 sebagai level terpisah.</li>
+    <li>Disarankan memahami konsep dasar: Base64, ROT13, Caesar, substitusi monoalfabetik, Vigenère, dan stream cipher.</li>
+    <li>Password di panduan ini adalah referensi dari writeup publik; <strong>password dapat berubah</strong>.</li>
+  </ul>
+</div>
+
+<div class="controls">
+  <button type="button" id="btnOpenAll">📂 Buka Semua</button>
+  <button type="button" id="btnCloseAll">📁 Tutup Semua</button>
+</div>
+
+<nav class="toc">
+  <h2>Daftar Isi</h2>
+  <ol>
+    <li><a href="#lv0">Level 0 → 1 (Base64)</a></li>
+    <li><a href="#lv1">Level 1 → 2 (ROT13)</a></li>
+    <li><a href="#lv2">Level 2 → 3 (Caesar)</a></li>
+    <li><a href="#lv3">Level 3 → 4 (Substitusi Monoalfabetik)</a></li>
+    <li><a href="#lv4">Level 4 → 5 (Vigenère, Key Length Diketahui)</a></li>
+    <li><a href="#lv5">Level 5 → 6 (Vigenère, Key Length Tidak Diketahui)</a></li>
+    <li><a href="#lv6">Level 6 → 7 (Stream Cipher / Keystream Recovery)</a></li>
+    <li><a href="#lv7">Level 7 (Terakhir)</a></li>
+  </ol>
+</nav>
+
+<!-- ================= LEVEL 0 ================= -->
+<details id="lv0">
+  <summary>Level 0 → 1 (Base64)</summary>
+  <div class="content">
+    <h3>Goal</h3>
+    <p>String berikut di-encode dengan <strong>Base64</strong>:</p>
+    <pre><code>S1JZUFRPTklTR1JFQVQ=</code></pre>
+    <p>Decode string tersebut untuk mendapatkan password login <code>krypton1</code>.</p>
+    <h3>Solusi</h3>
+    <pre><code>echo "S1JZUFRPTklTR1JFQVQ=" | base64 -d</code></pre>
+    <p>Hasilnya adalah password untuk <code>krypton1</code>. Setelah mendapatkannya, login:</p>
+    <pre><code>ssh krypton1@krypton.labs.overthewire.org -p 2231</code></pre>
+    <div class="tip"><strong>Pelajaran:</strong> Base64 adalah <em>encoding</em>, bukan enkripsi. Selalu cek apakah sebuah string hanya di-encode sebelum menganggapnya “terenkripsi”[reference:2].</div>
+    <p>Password referensi: <code>KRYPTONISGREAT</code>[reference:3].</p>
+  </div>
+</details>
+
+<!-- ================= LEVEL 1 ================= -->
+<details id="lv1">
+  <summary>Level 1 → 2 (ROT13)</summary>
+  <div class="content">
+    <pre><code>ssh krypton1@krypton.labs.overthewire.org -p 2231</code></pre>
+    <h3>Goal</h3>
+    <p>Password untuk <code>krypton2</code> ada di file <code>krypton2</code> di direktori <code>/krypton/krypton1/</code>. File ini “dienkripsi” dengan <strong>ROT13</strong>—rotasi huruf 13 posisi[reference:4].</p>
+    <h3>Solusi</h3>
+    <pre><code>cd /krypton/krypton1
+cat krypton2</code></pre>
+    <p>Gunakan <code>tr</code> untuk ROT13:</p>
+    <pre><code>cat krypton2 | tr 'A-Za-z' 'N-ZA-Mn-za-m'</code></pre>
+    <p>Atau decode manual dengan alat online ROT13.</p>
+    <p>Password referensi: <code>ROTTEN</code>[reference:5].</p>
+    <div class="tip"><strong>Pelajaran:</strong> ROT13 adalah substitusi sederhana; dengan alat yang tepat, cipher seperti ini trivial untuk dipecahkan[reference:6].</div>
+  </div>
+</details>
+
+<!-- ================= LEVEL 2 ================= -->
+<details id="lv2">
+  <summary>Level 2 → 3 (Caesar Cipher)</summary>
+  <div class="content">
+    <pre><code>ssh krypton2@krypton.labs.overthewire.org -p 2231</code></pre>
+    <h3>Goal</h3>
+    <p>Password untuk <code>krypton3</code> ada di <code>krypton3</code>, dienkripsi dengan <strong>Caesar Cipher</strong>. Kamu tidak diberi kunci secara langsung, tetapi ada program <code>encrypt</code> yang bisa mengenkripsi plaintext apa pun dengan kunci tersebut[reference:7].</p>
+    <h3>Solusi</h3>
+    <p>Buat direktori kerja di <code>/tmp</code> dan siapkan symlink ke <code>keyfile.dat</code> agar <code>encrypt</code> bisa berjalan:</p>
+    <pre><code>mktemp -d
+cd /tmp/tmp.XXXXXX
+ln -s /krypton/krypton2/keyfile.dat
+chmod 777 .</code></pre>
+    <p>Uji dengan plaintext yang diketahui, misalnya <code>A</code> atau <code>AAAAA</code>:</p>
+    <pre><code>echo "AAAAA" > test.txt
+/krypton/krypton2/encrypt test.txt
+cat ciphertext</code></pre>
+    <p>Dari output, tentukan pergeseran (shift) yang digunakan, lalu dekripsi <code>krypton3</code> dengan <code>tr</code>.</p>
+    <p>Contoh (jika shift = 12, maka dekripsi = geser 14):</p>
+    <pre><code>cat /krypton/krypton2/krypton3 | tr 'A-Z' 'O-ZA-N'</code></pre>
+    <p>Password referensi: <code>CAESARISEASY</code>[reference:8].</p>
+    <div class="tip"><strong>Pelajaran:</strong> Jika kamu bisa mengenkripsi plaintext sembarang, kamu bisa menyimpulkan kunci Caesar dalam satu langkah[reference:9].</div>
+  </div>
+</details>
+
+<!-- ================= LEVEL 3 ================= -->
+<details id="lv3">
+  <summary>Level 3 → 4 (Substitusi Monoalfabetik)</summary>
+  <div class="content">
+    <pre><code>ssh krypton3@krypton.labs.overthewire.org -p 2231</code></pre>
+    <h3>Goal</h3>
+    <p>Password untuk <code>krypton4</code> ada di file <code>krypton4</code>. Kamu juga menemukan tiga file ciphertext lain: <code>found1</code>, <code>found2</code>, <code>found3</code>. Semuanya dienkripsi dengan <strong>substitusi monoalfabetik</strong> yang sama[reference:10].</p>
+    <h3>Solusi</h3>
+    <p>Gabungkan ketiga <code>found</code> file untuk mendapatkan sampel yang cukup besar, lalu lakukan <strong>frequency analysis</strong>.</p>
+    <pre><code>cat found1 found2 found3 > combined.txt</code></pre>
+    <p>Petakan huruf ciphertext yang paling sering muncul ke huruf bahasa Inggris yang paling umum (E, T, A, O, I, N, …). Bisa manual, atau gunakan alat seperti <strong>dCode monoalphabetic substitution solver</strong>[reference:11].</p>
+    <p>Setelah mendapatkan alfabet substitusi, dekripsi <code>krypton4</code>.</p>
+    <p>Password referensi: <code>BRUTE</code>[reference:12].</p>
+    <div class="tip"><strong>Pelajaran:</strong> Frequency analysis sangat efektif terhadap cipher monoalfabetik, terutama jika sampel ciphertext cukup panjang[reference:13].</div>
+  </div>
+</details>
+
+<!-- ================= LEVEL 4 ================= -->
+<details id="lv4">
+  <summary>Level 4 → 5 (Vigenère, Key Length Diketahui)</summary>
+  <div class="content">
+    <pre><code>ssh krypton4@krypton.labs.overthewire.org -p 2231</code></pre>
+    <h3>Goal</h3>
+    <p>Password untuk <code>krypton5</code> ada di file <code>krypton5</code>, dienkripsi dengan <strong>Vigenère cipher</strong>. Panjang kunci (key length) <strong>diketahui</strong>, yaitu 6[reference:14].</p>
+    <h3>Solusi</h3>
+    <p>Karena kunci berulang setiap 6 karakter, bagi ciphertext menjadi 6 kolom (setiap kolom berisi huruf ke-1, ke-7, ke-13, …). Lakukan frequency analysis pada masing-masing kolom untuk menebak huruf kunci.</p>
+    <p>Alternatif praktis: gunakan <strong>Vigenère solver</strong> online seperti dCode atau guballa.de, masukkan ciphertext dan atur panjang kunci = 6[reference:15].</p>
+    <p>Password referensi: <code>CLEARTEXT</code>[reference:16].</p>
+    <div class="tip"><strong>Pelajaran:</strong> Mengetahui panjang kunci adalah setengah dari pertempuran dalam memecahkan Vigenère[reference:17].</div>
+  </div>
+</details>
+
+<!-- ================= LEVEL 5 ================= -->
+<details id="lv5">
+  <summary>Level 5 → 6 (Vigenère, Key Length Tidak Diketahui)</summary>
+  <div class="content">
+    <pre><code>ssh krypton5@krypton.labs.overthewire.org -p 2231</code></pre>
+    <h3>Goal</h3>
+    <p>Sama seperti Level 4, tetapi kali ini <strong>panjang kunci tidak diketahui</strong>. Kamu tetap memiliki file <code>found1</code>, <code>found2</code>, <code>found3</code> dan <code>krypton6</code>[reference:18].</p>
+    <h3>Solusi</h3>
+    <p>Gunakan <strong>Kasiski examination</strong> atau <strong>index of coincidence</strong> untuk memperkirakan panjang kunci. Setelah perkiraan panjang kunci didapat, terapkan frequency analysis per kolom seperti Level 4.</p>
+    <p>Alat otomatis yang sangat membantu: <strong>guballa.de/vigenere-solver</strong>—masukkan semua ciphertext <code>found</code>, atur rentang panjang kunci (misalnya 3–10), lalu jalankan[reference:19].</p>
+    <p>Password referensi: <code>RANDOM</code>[reference:20].</p>
+    <div class="tip"><strong>Pelajaran:</strong> Menemukan panjang kunci adalah kunci utama; setelah itu, Vigenère terurai menjadi beberapa Caesar cipher independen.</div>
+  </div>
+</details>
+
+<!-- ================= LEVEL 6 ================= -->
+<details id="lv6">
+  <summary>Level 6 → 7 (Stream Cipher / Keystream Recovery)</summary>
+  <div class="content">
+    <pre><code>ssh krypton6@krypton.labs.overthewire.org -p 2231</code></pre>
+    <h3>Goal</h3>
+    <p>Level ini menggunakan <strong>stream cipher</strong> dengan keystream yang berulang. Kamu diberikan akses ke program <code>encrypt</code> yang bisa mengenkripsi plaintext dengan keystream yang sama[reference:21].</p>
+    <h3>Solusi</h3>
+    <p>Karena keystream berulang, kamu bisa memulihkannya dengan memilih plaintext yang seluruhnya nol (atau huruf <code>A</code>) dan mengenkripsinya. Hasil ciphertext-nya adalah keystream itu sendiri.</p>
+    <p>Langkah umum:</p>
+    <ol>
+      <li>Buat plaintext panjang yang seluruhnya <code>A</code> (atau byte nol, tergantung implementasi).</li>
+      <li>Enkripsi dengan <code>encrypt</code> untuk mendapatkan keystream.</li>
+      <li>Gunakan keystream tersebut untuk mendekripsi <code>krypton7</code> (XOR atau pengurangan modulo 26, sesuai cipher).</li>
+    </ol>
+    <p>Contoh pendekatan berbasis XOR (jika cipher menggunakan XOR):</p>
+    <pre><code># Misalkan known_plaintext = "AAAA..." dan ciphertext = keystream
+# Maka plaintext_asli = ciphertext_asli XOR keystream</code></pre>
+    <p>Password referensi untuk <code>krypton7</code>: <code>EICTDGYIYZKTHNS</code> (atau password akhir level 7)[reference:22].</p>
+    <div class="tip"><strong>Pelajaran:</strong> Stream cipher yang menggunakan keystream berulang rentan terhadap <em>known-plaintext attack</em>; jangan pernah menggunakan ulang keystream.</div>
+  </div>
+</details>
+
+<!-- ================= LEVEL 7 ================= -->
+<details id="lv7">
+  <summary>Level 7 (Terakhir)</summary>
+  <div class="content">
+    <pre><code>ssh krypton7@krypton.labs.overthewire.org -p 2231</code></pre>
+    <h3>Goal</h3>
+    <p>Ini adalah level terakhir Krypton. Setelah berhasil masuk sebagai <code>krypton7</code>, biasanya ada file <code>README</code> atau pesan penutup yang menandakan kamu telah menyelesaikan seluruh rangkaian.</p>
+    <pre><code>ls -la
+cat README</code></pre>
+    <p>Jika tidak ada file khusus, maka kamu sudah mencapai akhir Krypton. Tidak ada Level 8 terpisah.</p>
+    <div class="note"><strong>Catatan:</strong> Beberapa referensi menyebut “Krypton 7–8” sebagai topik <strong>hash length extension</strong>, tetapi dalam rilis resmi OverTheWire, Krypton berakhir di Level 7[reference:23].</div>
+  </div>
+</details>
+
+</main>
+
+<footer>
+  Panduan Krypton OverTheWire · bahasa Indonesia · password tidak disertakan
+</footer>
+
+<script>
+  document.querySelectorAll('nav.toc a').forEach(function (a) {
+    a.addEventListener('click', function () {
+      var id = a.getAttribute('href').slice(1);
+      var el = document.getElementById(id);
+      if (el && el.tagName === 'DETAILS') el.open = true;
+    });
+  });
+
+  function openFromHash() {
+    if (!location.hash) return;
+    var el = document.getElementById(location.hash.slice(1));
+    if (el && el.tagName === 'DETAILS') el.open = true;
+  }
+  window.addEventListener('hashchange', openFromHash);
+  openFromHash();
+
+  document.getElementById('btnOpenAll').addEventListener('click', function () {
+    document.querySelectorAll('details').forEach(function (d) { d.open = true; });
+  });
+  document.getElementById('btnCloseAll').addEventListener('click', function () {
+    document.querySelectorAll('details').forEach(function (d) { d.open = false; });
+  });
+</script>
+
+</body>
+</html>

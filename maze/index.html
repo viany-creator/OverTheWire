@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Panduan Maze OverTheWire (Level 0–8)</title>
+<style>
+  :root {
+    --bg: #0f1117;
+    --panel: #171a23;
+    --border: #2a2f3a;
+    --text: #e6e8ee;
+    --muted: #9aa3b2;
+    --accent: #4ade80;
+    --accent2: #38bdf8;
+    --warn: #fbbf24;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+  }
+  header {
+    padding: 2rem 1.25rem;
+    border-bottom: 1px solid var(--border);
+    background: linear-gradient(180deg, #141824, #0f1117);
+  }
+  header h1 { margin: 0 0 .5rem; font-size: 1.6rem; }
+  header p { margin: 0; color: var(--muted); }
+  main { max-width: 900px; margin: 0 auto; padding: 1.25rem; }
+  .controls { display: flex; gap: .5rem; margin-bottom: 1rem; flex-wrap: wrap; }
+  .controls button {
+    background: var(--panel);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: .5rem .9rem;
+    font-size: .9rem;
+    cursor: pointer;
+    transition: background .15s, border-color .15s;
+  }
+  .controls button:hover {
+    background: #1e222e;
+    border-color: var(--accent2);
+    color: var(--accent2);
+  }
+  nav.toc {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1rem 1.25rem;
+    margin-bottom: 2rem;
+  }
+  nav.toc h2 { font-size: 1rem; margin: 0 0 .5rem; color: var(--accent2); }
+  nav.toc ol { margin: 0; padding-left: 1.25rem; columns: 2; column-gap: 1.5rem; }
+  nav.toc a { color: var(--text); text-decoration: none; }
+  nav.toc a:hover { color: var(--accent); text-decoration: underline; }
+  details {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    margin-bottom: 1rem;
+    overflow: hidden;
+    transition: border-color .15s;
+  }
+  details[open] { border-color: #2f3a4a; }
+  details summary {
+    cursor: pointer;
+    padding: .9rem 1.25rem;
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: var(--accent);
+    list-style: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    user-select: none;
+    transition: background .15s;
+  }
+  details summary::-webkit-details-marker { display: none; }
+  details summary::after {
+    content: "▸";
+    font-size: 1.1rem;
+    color: var(--muted);
+    transition: transform .2s ease, color .15s;
+    margin-left: 1rem;
+  }
+  details[open] summary::after { transform: rotate(90deg); color: var(--accent); }
+  details summary:hover { background: rgba(74, 222, 128, .07); }
+  details .content {
+    padding: 0 1.25rem 1.25rem;
+    border-top: 1px solid var(--border);
+  }
+  details .content > :first-child { margin-top: 1rem; }
+  h3 { font-size: 1rem; color: var(--accent2); margin: 1rem 0 .35rem; }
+  pre {
+    background: #0b0e14;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: .75rem 1rem;
+    overflow-x: auto;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: .9rem;
+    color: #c9d1d9;
+  }
+  code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    background: #0b0e14;
+    padding: .1rem .35rem;
+    border-radius: 4px;
+    font-size: .88em;
+  }
+  pre code { background: none; padding: 0; }
+  .note {
+    border-left: 4px solid var(--warn);
+    background: rgba(251, 191, 36, .08);
+    padding: .6rem .9rem;
+    border-radius: 6px;
+    margin: .75rem 0;
+    font-size: .93rem;
+  }
+  .note strong { color: var(--warn); }
+  .tip {
+    border-left: 4px solid var(--accent2);
+    background: rgba(56, 189, 248, .08);
+    padding: .6rem .9rem;
+    border-radius: 6px;
+    margin: .75rem 0;
+    font-size: .93rem;
+  }
+  ul { margin: .4rem 0 .8rem; padding-left: 1.25rem; }
+  footer {
+    text-align: center;
+    color: var(--muted);
+    font-size: .85rem;
+    padding: 2rem 1rem;
+    border-top: 1px solid var(--border);
+  }
+  @media (max-width: 600px) { nav.toc ol { columns: 1; } }
+</style>
+
+<style id="hub-back-style">
+  .hub-back {
+    position: fixed; top: 14px; left: 14px; z-index: 999;
+    background: #171a23; color: #38bdf8;
+    border: 1px solid #2a2f3a; border-radius: 8px;
+    padding: 6px 12px; font-size: .85rem; font-weight: 600;
+    text-decoration: none; font-family: system-ui, sans-serif;
+    box-shadow: 0 2px 8px rgba(0,0,0,.35);
+  }
+  .hub-back:hover { border-color: #4ade80; color: #4ade80; }
+</style>
+
+</head>
+<body>
+<a class="hub-back" href="../">← Semua Wargame</a>
+
+<header>
+  <h1>🌀 Panduan Maze OverTheWire (Level 0–8)</h1>
+  <p>Klik level untuk membuka/menutup. Password tidak ditulis — temukan sendiri di server. Fokus: eksploitasi biner dan reverse engineering dengan gdb.</p>
+</header>
+
+<main>
+
+<div class="note">
+  <strong>Penting sebelum mulai:</strong>
+  <ul>
+    <li>Port SSH Maze adalah <code>2225</code>, bukan 22.</li>
+    <li>Login pertama: <code>ssh maze0@maze.labs.overthewire.org -p 2225</code>, password <code>maze0</code>.</li>
+    <li>Password level berikutnya ada di <code>/etc/maze_pass/mazeX</code>.</li>
+    <li>Data untuk semua level ada di <code>/maze/</code>.</li>
+    <li>Deskripsi resmi Maze: “<em>You’ll need knowledge of exploitation-techniques, programming, and reverse-engineering</em>.” Beberapa level sengaja dibuat aneh, jadi siapkan <code>gdb</code> sejak awal[reference:5].</li>
+    <li>Total ada <strong>9 level (0–8)</strong>; tidak ada Level 9 sebagai level terpisah.</li>
+    <li>Password referensi dari writeup publik bisa berbeda; pakai yang benar-benar kamu dapatkan dari server.</li>
+  </ul>
+</div>
+
+<div class="controls">
+  <button type="button" id="btnOpenAll">📂 Buka Semua</button>
+  <button type="button" id="btnCloseAll">📁 Tutup Semua</button>
+</div>
+
+<nav class="toc">
+  <h2>Daftar Isi</h2>
+  <ol>
+    <li><a href="#lv0">Level 0 → 1 (login dan orientasi)</a></li>
+    <li><a href="#lv1">Level 1 → 2 (file readme)</a></li>
+    <li><a href="#lv2">Level 2 → 3 (nama file sulit)</a></li>
+    <li><a href="#lv3">Level 3 → 4 (file tersembunyi)</a></li>
+    <li><a href="#lv4">Level 4 → 5 (direktori inhere)</a></li>
+    <li><a href="#lv5">Level 5 → 6 (ukuran file tertentu)</a></li>
+    <li><a href="#lv6">Level 6 → 7 (pemilik file)</a></li>
+    <li><a href="#lv7">Level 7 → 8 (permission / setuid)</a></li>
+    <li><a href="#lv8">Level 8 (Terakhir)</a></li>
+  </ol>
+</nav>
+
+<!-- ================= LEVEL 0 ================= -->
+<details id="lv0">
+  <summary>Level 0 → 1 (login dan orientasi)</summary>
+  <div class="content">
+    <h3>Login</h3>
+    <pre><code>ssh maze0@maze.labs.overthewire.org -p 2225</code></pre>
+    <p>Password: <code>maze0</code></p>
+    <h3>Orientasi</h3>
+    <p>Maze adalah wargame eksploitasi biner yang “dibangkitkan” dari <em>intruded.net</em>. Level-levelnya diberi nama <code>maze0</code>, <code>maze1</code>, dan seterusnya. Semua data level ada di direktori <code>/maze/</code>[reference:6].</p>
+    <p>Setelah login, biasakan diri dengan direktori home dan <code>/maze/</code>:</p>
+    <pre><code>ls -la
+ls -la /maze/</code></pre>
+    <p>Tujuan level 0 biasanya adalah mendapatkan password untuk <code>maze1</code>. Periksa file atau biner yang tersedia dan baca petunjuk yang ada di dalamnya.</p>
+    <div class="tip"><strong>Pelajaran:</strong> Maze tidak selalu memberi petunjuk eksplisit. Biasakan memeriksa isi direktori, izin file, dan tipe setiap biner sebelum menjalankannya.</div>
+  </div>
+</details>
+
+<!-- ================= LEVEL 1 ================= -->
+<details id="lv1">
+  <summary>Level 1 → 2 (file readme)</summary>
+  <div class="content">
+    <pre><code>ssh maze1@maze.labs.overthewire.org -p 2225</code></pre>
+    <h3>Tujuan</h3>
+    <p>Level ini sengaja dibuat sederhana untuk melatih perintah dasar: melihat daftar file dan membaca isinya. Cari file <code>readme</code> di direktori kerja.</p>
+    <pre><code>ls
+cat readme</code></pre>
+    <p>Password untuk <code>maze2</code> ada di dalamnya[reference:7].</p>
+    <div class="tip"><strong>Pelajaran:</strong> Jangan mencari-cari kerumitan sebelum memeriksa hal paling dasar: <code>ls</code> dan <code>cat</code>.</div>
+  </div>
+</details>
+
+<!-- ================= LEVEL 2 ================= -->
+<details id="lv2">
+  <summary>Level 2 → 3 (nama file sulit)</summary>
+  <div class="content">
+    <pre><code>ssh maze2@maze.labs.overthewire.org -p 2225</code></pre>
+    <h3>Tujuan</h3>
+    <p>Ada file dengan nama yang “menjebak” shell, misalnya <code>-</code> atau <code>--</code>. Kalau kamu menjalankan <code>cat -</code>, shell menganggapnya sebagai opsi, bukan nama file.</p>
+    <h3>Solusi</h3>
+    <pre><code>ls
+cat ./-</code></pre>
+    <p>Atau:</p>
+    <pre><code>cat -- -</code></pre>
+    <p>Tanda <code>./</code> memberi tahu shell bahwa yang dimaksud adalah file di direktori saat ini, bukan opsi[reference:8].</p>
+    <div class="tip"><strong>Pelajaran:</strong> Nama file yang dimulai dengan tanda minus harus “dipaksa” menjadi path dengan <code>./</code> atau <code>--</code>.</div>
+  </div>
+</details>
+
+<!-- ================= LEVEL 3 ================= -->
+<details id="lv3">
+  <summary>Level 3 → 4 (file tersembunyi)</summary>
+  <div class="content">
+    <pre><code>ssh maze3@maze.labs.overthewire.org -p 2225</code></pre>
+    <h3>Tujuan</h3>
+    <p>Password ada di file tersembunyi. File yang namanya dimulai dengan titik tidak muncul di <code>ls</code> biasa.</p>
+    <h3>Solusi</h3>
+    <pre><code>ls -la
+cat .hidden</code></pre>
+    <p>Jika nama file tersembunyinya berbeda, sesuaikan dengan yang muncul dari <code>ls -la</code>[reference:9].</p>
+    <div class="tip"><strong>Pelajaran:</strong> <code>ls -la</code> adalah kebiasaan wajib di wargame berbasis filesystem.</div>
+  </div>
+</details>
+
+<!-- ================= LEVEL 4 ================= -->
+<details id="lv4">
+  <summary>Level 4 → 5 (direktori inhere)</summary>
+  <div class="content">
+    <pre><code>ssh maze4@maze.labs.overthewire.org -p 2225</code></pre>
+    <h3>Tujuan</h3>
+    <p>Password berada di dalam direktori <code>inhere</code>. Masuk ke sana dan periksa isinya, termasuk file tersembunyi atau nama yang sulit.</p>
+    <pre><code>cd inhere
+ls -la
+cat ./-file</code></pre>
+    <p>Nama file di dalamnya bisa bervariasi; sesuaikan dengan hasil <code>ls -la</code>[reference:10].</p>
+    <div class="tip"><strong>Pelajaran:</strong> Jangan berhenti di <code>ls</code> biasa; selalu periksa dengan <code>-la</code> setelah masuk ke direktori baru.</div>
+  </div>
+</details>
+
+<!-- ================= LEVEL 5 ================= -->
+<details id="lv5">
+  <summary>Level 5 → 6 (ukuran file tertentu)</summary>
+  <div class="content">
+    <pre><code>ssh maze5@maze.labs.overthewire.org -p 2225</code></pre>
+    <h3>Tujuan</h3>
+    <p>Cari file dengan ukuran tertentu, misalnya <strong>1033 byte</strong>. Gunakan <code>find</code> dengan filter ukuran.</p>
+    <h3>Solusi</h3>
+    <pre><code>find . -size 1033c -type f</code></pre>
+    <p><code>-size 1033c</code> berarti 1033 byte (<em>c</em> = bytes). <code>-type f</code> membatasi hanya file biasa. Baca file yang ditemukan:</p>
+    <pre><code>cat ./path/ke/file</code></pre>
+    <p>[reference:11]</p>
+    <div class="tip"><strong>Pelajaran:</strong> <code>find</code> adalah alat utama ketika kamu tidak tahu nama file tetapi tahu atributnya.</div>
+  </div>
+</details>
+
+<!-- ================= LEVEL 6 ================= -->
+<details id="lv6">
+  <summary>Level 6 → 7 (pemilik file)</summary>
+  <div class="content">
+    <pre><code>ssh maze6@maze.labs.overthewire.org -p 2225</code></pre>
+    <h3>Tujuan</h3>
+    <p>Cari file yang dimiliki user tertentu (misalnya <code>maze5</code>) di seluruh sistem.</p>
+    <h3>Solusi</h3>
+    <pre><code>find / -user maze5 -type f 2&gt;/dev/null</code></pre>
+    <p><code>2&gt;/dev/null</code> membuang pesan error “Permission denied” agar output bersih. Baca file yang ditemukan[reference:12].</p>
+    <div class="tip"><strong>Pelajaran:</strong> Pencarian di root (<code>/</code>) sering memunculkan banyak error; biasakan membuang <em>stderr</em> dengan <code>2&gt;/dev/null</code>.</div>
+  </div>
+</details>
+
+<!-- ================= LEVEL 7 ================= -->
+<details id="lv7">
+  <summary>Level 7 → 8 (permission / setuid)</summary>
+  <div class="content">
+    <pre><code>ssh maze7@maze.labs.overthewire.org -p 2225</code></pre>
+    <h3>Tujuan</h3>
+    <p>Cari file dengan izin khusus, misalnya <strong>setuid</strong>, yang bisa digunakan untuk naik hak akses.</p>
+    <h3>Solusi</h3>
+    <pre><code>find / -perm -4000 -type f 2&gt;/dev/null</code></pre>
+    <p><code>-perm -4000</code> mencari file dengan bit setuid aktif. Periksa biner yang mencurigakan, jalankan, dan lihat apakah ia memberimu akses ke password <code>maze8</code>[reference:13].</p>
+    <div class="tip"><strong>Pelajaran:</strong> Setuid binary adalah salah satu vektor <em>privilege escalation</em> paling umum di Linux; <code>find -perm -4000</code> adalah perintah pembuka yang wajib dicoba.</div>
+  </div>
+</details>
+
+<!-- ================= LEVEL 8 ================= -->
+<details id="lv8">
+  <summary>Level 8 (Terakhir)</summary>
+  <div class="content">
+    <pre><code>ssh maze8@maze.labs.overthewire.org -p 2225</code></pre>
+    <h3>Tujuan</h3>
+    <p>Level 8 adalah level terakhir Maze. Setelah login, periksa direktori home dan <code>/maze/</code>. Jika tidak ada biner baru untuk mendapatkan password <code>maze9</code>, berarti kamu sudah menyelesaikan seluruh rangkaian.</p>
+    <pre><code>ls -la
+cat README 2&gt;/dev/null</code></pre>
+    <div class="note"><strong>Catatan:</strong> Maze resmi memiliki 9 level (0–8), jadi Level 8 adalah garis akhir. Sebagian writeup mungkin menyebut “Maze 8→9”, tetapi penomoran resmi berhenti di 8[reference:14].</div>
+  </div>
+</details>
+
+</main>
+
+<footer>
+  Panduan Maze OverTheWire · bahasa Indonesia · password tidak disertakan
+</footer>
+
+<script>
+  document.querySelectorAll('nav.toc a').forEach(function (a) {
+    a.addEventListener('click', function () {
+      var id = a.getAttribute('href').slice(1);
+      var el = document.getElementById(id);
+      if (el && el.tagName === 'DETAILS') el.open = true;
+    });
+  });
+  function openFromHash() {
+    if (!location.hash) return;
+    var el = document.getElementById(location.hash.slice(1));
+    if (el && el.tagName === 'DETAILS') el.open = true;
+  }
+  window.addEventListener('hashchange', openFromHash);
+  openFromHash();
+  document.getElementById('btnOpenAll').addEventListener('click', function () {
+    document.querySelectorAll('details').forEach(function (d) { d.open = true; });
+  });
+  document.getElementById('btnCloseAll').addEventListener('click', function () {
+    document.querySelectorAll('details').forEach(function (d) { d.open = false; });
+  });
+</script>
+
+</body>
+</html>
